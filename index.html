@@ -279,7 +279,8 @@ function practiceSearchQuery(q){
 }
 function practiceSearchUrl(q,platform){
  const query=encodeURIComponent(practiceSearchQuery(q));
- return platform==='gfg'? \`https://www.geeksforgeeks.org/?s=\${query}\` : \`https://leetcode.com/problemset/?search=\${query}\`;
+ if(platform==='gfg')return 'https://www.geeksforgeeks.org/?s='+query;
+ return 'https://leetcode.com/problemset/?search='+query;
 }
 function hasDirectPracticeUrl(q){
  const href=String(q.practiceUrl||'');
@@ -296,19 +297,17 @@ function primaryPractice(q){
   ? {url:q.practiceUrl,label:q.practiceLabel||'Open practice problem'}
   : {url:practiceSearchUrl(q,'leetcode'),label:'LeetCode search ↗'};
 }
-function practiceLink(url,label,primary=false){
- return \`<a class="\${primary?'btn small practice-primary':'practice-alt'}" data-practice-link href="\${escapeHtml(url)}" target="_self" rel="noopener noreferrer">\${escapeHtml(label)}</a>\`;
+function practiceLink(url,label,primary){
+ const className=primary?'btn small practice-primary':'practice-alt';
+ return '<a class="'+className+'" data-practice-link href="'+escapeHtml(url)+'" target="_self" rel="noopener noreferrer">'+escapeHtml(label)+'</a>';
 }
 function practiceLinksHtml(q){
  const main=primaryPractice(q);
  const leetcode=practiceSearchUrl(q,'leetcode');
  const gfg=practiceSearchUrl(q,'gfg');
- const extras=[
-  ...(main.url===leetcode?[]:[practiceLink(leetcode,'LeetCode search ↗')]),
-  practiceLink(gfg,'GeeksforGeeks search ↗')
- ].join('');
- const note=q.practiceNote?\`<div class="practice-note">\${escapeHtml(q.practiceNote)}</div>\`:'';
- return \`<div class="practice-links"><span class="practice-label">PRACTICE</span>\${practiceLink(main.url,main.label,true)}\${extras}\${note}</div>\`;
+ const extras=(main.url===leetcode?'':practiceLink(leetcode,'LeetCode search ↗'))+practiceLink(gfg,'GeeksforGeeks search ↗');
+ const note=q.practiceNote?'<div class="practice-note">'+escapeHtml(q.practiceNote)+'</div>':'';
+ return '<div class="practice-links"><span class="practice-label">PRACTICE</span>'+practiceLink(main.url,main.label,true)+extras+note+'</div>';
 }
 function renderBank(){
  const arr=getFiltered();
