@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const file = path.join(root, 'index.html');
 const base = process.env.BASE_URL || 'http://127.0.0.1:4173';
 const loops = Math.max(1, Number.parseInt(process.env.LOOP_CYCLES || '5', 10));
-const expected = 339;
+const expected = 342;
 
 (async () => {
   assert.ok(fs.existsSync(file), 'index.html is missing');
@@ -68,7 +68,7 @@ const expected = 339;
     await page.locator('[data-details="' + qid + '"]').first().click();
     assert.equal(await page.locator('#note-' + qid).inputValue(), 'Automated release QA note');
 
-    const newIds = ['Q332', 'Q333', 'Q334', 'Q335', 'Q336', 'Q337', 'Q338', 'Q339'];
+    const newIds = ['Q332', 'Q333', 'Q334', 'Q335', 'Q336', 'Q337', 'Q338', 'Q339', 'Q340', 'Q341'];
     for (const id of newIds) {
       await page.locator('#globalSearch').fill(id);
       const card = page.locator('#card-' + id);
@@ -77,6 +77,10 @@ const expected = 339;
       assert.ok(await page.locator('#solution-' + id + ' .solution-option pre code').count() > 0, id + ' solution');
     }
 
+    await page.locator('#globalSearch').fill('Q342');
+    await page.locator('#card-Q342').waitFor({ state: 'visible' });
+    await page.locator('[data-solution="Q342"]').click();
+    assert.ok(await page.locator('#solution-Q342 .answer-intuition').count() > 0, 'partial recall caveat');
     await page.locator('[data-view="tracker"]').first().click();
     await page.locator('#trackerSearch').fill('Maximum Product Subarray');
     assert.ok(await page.locator('#trackerList .tracker-card').count() > 0, 'tracker search');
