@@ -275,20 +275,20 @@ function renderWeek(){const today=new Date();const list=[];for(let i=6;i>=0;i--)
 function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
 function practiceSearchQuery(q){
  const source=q.pattern||q.topicGroup||q.question||'coding problem';
- return String(source).replace(/[+\\/]/g,' ').replace(/\\s+/g,' ').trim();
+ return String(source).replace(/[+\/]/g,' ').replace(/\s+/g,' ').trim();
 }
 function practiceSearchUrl(q,platform){
  const query=encodeURIComponent(practiceSearchQuery(q));
- return platform==='gfg'? `https://www.geeksforgeeks.org/?s=${query}` : `https://leetcode.com/problemset/?search=${query}`;
+ return platform==='gfg'? \`https://www.geeksforgeeks.org/?s=\${query}\` : \`https://leetcode.com/problemset/?search=\${query}\`;
 }
 function hasDirectPracticeUrl(q){
  const href=String(q.practiceUrl||'');
- if(!/^https:\\/\\//i.test(href))return false;
+ if(!/^https:\/\//i.test(href))return false;
  if(q.practiceType==='direct' && q.practicePlatform!=='Search')return true;
  try{
   const url=new URL(href);
-  return (/(^|\\.)leetcode\\.com$/i.test(url.hostname)&&/^\\/problems\\//i.test(url.pathname))
-   || (/(^|\\.)geeksforgeeks\\.org$/i.test(url.hostname)&&/^\\/problems\\//i.test(url.pathname));
+  return (/(^|\.)leetcode\.com$/i.test(url.hostname)&&/^\/problems\//i.test(url.pathname))
+   || (/(^|\.)geeksforgeeks\.org$/i.test(url.hostname)&&/^\/problems\//i.test(url.pathname));
  }catch{return false}
 }
 function primaryPractice(q){
@@ -297,7 +297,7 @@ function primaryPractice(q){
   : {url:practiceSearchUrl(q,'leetcode'),label:'LeetCode search ↗'};
 }
 function practiceLink(url,label,primary=false){
- return `<a class="${primary?'btn small practice-primary':'practice-alt'}" data-practice-link href="${escapeHtml(url)}" target="_self" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+ return \`<a class="\${primary?'btn small practice-primary':'practice-alt'}" data-practice-link href="\${escapeHtml(url)}" target="_self" rel="noopener noreferrer">\${escapeHtml(label)}</a>\`;
 }
 function practiceLinksHtml(q){
  const main=primaryPractice(q);
@@ -307,8 +307,8 @@ function practiceLinksHtml(q){
   ...(main.url===leetcode?[]:[practiceLink(leetcode,'LeetCode search ↗')]),
   practiceLink(gfg,'GeeksforGeeks search ↗')
  ].join('');
- const note=q.practiceNote?`<div class="practice-note">${escapeHtml(q.practiceNote)}</div>`:'';
- return `<div class="practice-links"><span class="practice-label">PRACTICE</span>${practiceLink(main.url,main.label,true)}${extras}${note}</div>`;
+ const note=q.practiceNote?\`<div class="practice-note">\${escapeHtml(q.practiceNote)}</div>\`:'';
+ return \`<div class="practice-links"><span class="practice-label">PRACTICE</span>\${practiceLink(main.url,main.label,true)}\${extras}\${note}</div>\`;
 }
 function renderBank(){
  const arr=getFiltered();
