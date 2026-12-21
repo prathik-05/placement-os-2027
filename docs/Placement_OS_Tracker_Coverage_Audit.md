@@ -4,7 +4,9 @@ Compared against the user-provided `DSA Prep Tracker · 2027 Batch` PDF and past
 
 - Source tracker entries: **184**
 - New question-bank entries added: **111**
-- Updated question-bank size: **331**
+- Question-bank size at tracker-import stage: **331** (220 original + 111 imported)
+- Additional recent-company prompts added in the later research pass: **11**
+- Current question-bank size: **342**
 
 ## Coverage summary
 
@@ -151,4 +153,4 @@ Compared against the user-provided `DSA Prep Tracker · 2027 Batch` PDF and past
 
 ## Important answer-quality note
 
-The updated website shows the source-provided key idea for all imported question cards. It includes executable Java implementations for common questions where the supplied statement is specific enough. For vague, incomplete or constraint-dependent reports, the site labels the limitation and does not fabricate an “exact” solution. Confirm the original statement before relying on code for those entries.
+The updated website shows the source-provided key idea for all imported question cards. It includes executable Java/SQL implementations for common questions where the supplied statement is specific enough (57 of the 111 new cards currently expose executable code). For vague, incomplete or constraint-dependent reports, the site labels the limitation and does not fabricate an “exact” solution. Confirm the original statement before relying on code for those entries.
