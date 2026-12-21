@@ -85,11 +85,11 @@ const expected = 342;
     });
     assert.equal(orderInCard, true, 'question precedes algorithm panel');
     await firstCard.locator('[data-solution]').click();
-    const steps = await answerPanel.innerText();
-    assert.ok(steps.indexOf('Step 1') >= 0, 'understanding step');
-    assert.ok(steps.indexOf('Step 2 · Algorithm / Approach') > steps.indexOf('Step 1'), 'algorithm follows question');
-    assert.ok(steps.indexOf('Step 3 · Code') > steps.indexOf('Step 2 · Algorithm / Approach'), 'code follows algorithm');
-    assert.ok(steps.indexOf('Step 4 · Complexity') > steps.indexOf('Step 3 · Code'), 'complexity follows code');
+    const steps = (await answerPanel.innerText()).toLowerCase();
+    assert.ok(steps.indexOf('step 1') >= 0, 'understanding step');
+    assert.ok(steps.indexOf('step 2 · algorithm / approach') > steps.indexOf('step 1'), 'algorithm follows question');
+    assert.ok(steps.indexOf('step 3 · code') > steps.indexOf('step 2 · algorithm / approach'), 'code follows algorithm');
+    assert.ok(steps.indexOf('step 4 · complexity') > steps.indexOf('step 3 · code'), 'complexity follows code');
     await page.locator('#clearFiltersBtn').click();
 
     const status = page.locator('#questionList [data-status-select]').first();
