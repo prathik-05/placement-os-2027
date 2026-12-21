@@ -253,7 +253,7 @@ class Solution {
   static String removeDuplicateWords(String sentence) {
     if (sentence == null || sentence.isBlank()) return "";
     Set<String> words = new LinkedHashSet<>();
-    for (String word : sentence.trim().split("\\s+")) {
+    for (String word : sentence.trim().split("\\\\s+")) {
       words.add(word);
     }
     return String.join(" ", words);
@@ -275,10 +275,10 @@ class Solution {
   static String transform(String input) {
     if (input == null || input.isBlank()) return "";
     List<String> result = new ArrayList<>();
-    for (String part : input.split("\\.")) {
+    for (String part : input.split("\\\\.")) {
       String sentence = part.trim();
       if (sentence.isEmpty()) continue;
-      String[] words = sentence.split("\\s+");
+      String[] words = sentence.split("\\\\s+");
       if (words.length < 5) {
         for (int l = 0, r = words.length - 1; l < r; l++, r--) {
           String temp = words[l]; words[l] = words[r]; words[r] = temp;
