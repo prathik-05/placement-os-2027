@@ -56,6 +56,39 @@ const expected = 342;
     assert.ok(await page.locator('#questionList .question-card').count() > 0, 'company filter');
     await page.locator('#clearFiltersBtn').click();
 
+    const expectedSections = ['Coding & DSA', 'DBMS & SQL', 'Core CS & Technical', 'Aptitude & Puzzles'];
+    const selectSections = await page.locator('#filterSection option').evaluateAll(xs => xs.slice(1).map(x => x.value));
+    assert.deepEqual(selectSections, expectedSections, 'subject section order');
+    const sectionOrderValid = await page.evaluate(() => {
+      const rows = getFiltered().map(questionSection);
+      const rank = name => BANK_SECTIONS.findIndex(section => section.name === name);
+      return rows.every((name, index) => index === 0 || rank(rows[index - 1]) <= rank(name));
+    });
+    assert.equal(sectionOrderValid, true, 'questions stay in subject section order');
+    const sectionChips = await page.locator('#bankSectionIndex [data-bank-section-filter]').evaluateAll(xs => xs.map(x => x.getAttribute('data-bank-section-filter')));
+    assert.deepEqual(sectionChips, ['', ...expectedSections], 'quick section navigation');
+    await page.locator('#bankSectionIndex [data-bank-section-filter="DBMS & SQL"]').click();
+    const sqlCards = page.locator('#questionList .question-card');
+    assert.ok(await sqlCards.count() > 0, 'DBMS / SQL section filter');
+    assert.equal(await sqlCards.first().getAttribute('data-subject-section'), 'DBMS & SQL');
+    const firstCard = sqlCards.first();
+    const questionBlock = firstCard.locator('.question-statement');
+    const answerPanel = firstCard.locator('.solution-panel');
+    assert.ok(await questionBlock.count(), 'question shown before answer');
+    const orderInCard = await firstCard.evaluate(card => {
+      const question = card.querySelector('.question-statement');
+      const answer = card.querySelector('.solution-panel');
+      return !!question && !!answer && !!(question.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    assert.equal(orderInCard, true, 'question precedes algorithm panel');
+    await firstCard.locator('[data-solution]').click();
+    const steps = await answerPanel.innerText();
+    assert.ok(steps.indexOf('Step 1') >= 0, 'understanding step');
+    assert.ok(steps.indexOf('Step 2 · Algorithm / Approach') > steps.indexOf('Step 1'), 'algorithm follows question');
+    assert.ok(steps.indexOf('Step 3 · Code') > steps.indexOf('Step 2 · Algorithm / Approach'), 'code follows algorithm');
+    assert.ok(steps.indexOf('Step 4 · Complexity') > steps.indexOf('Step 3 · Code'), 'complexity follows code');
+    await page.locator('#clearFiltersBtn').click();
+
     const status = page.locator('#questionList [data-status-select]').first();
     const qid = await status.getAttribute('data-status-select');
     await status.selectOption('Completed');
