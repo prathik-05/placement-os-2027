@@ -10,7 +10,7 @@ Open `index.html` in a current desktop or mobile browser. The app is static and 
 
 - 220 original company-tagged questions.
 - 111 questions imported from the uploaded DSA tracker comparison.
-- 8 additional 2026 company-question leads sourced from PrepInsta and candidate reports.
+- 11 additional 2026 company-question leads sourced from PrepInsta and candidate reports.
 - Source tracker retains the original 184 source records and distinguishes covered, added, related and incomplete records.
 - Candidate-reported prompts, partial recollections and PrepInsta practice material are labelled separately. They are not guarantees of repetition.
 
@@ -20,7 +20,7 @@ Progress, notes and study logs are saved in this browser's local storage. Use Ex
 
 ## Quality checks
 
-The repeated browser smoke suite tests all seven views, search, company filters, status/notes persistence, all eight new question solution panels, source tracker navigation, study logs, backup export/import and mobile navigation.
+The repeated browser smoke suite tests all seven views, search, company filters, status/notes persistence, all ten new question solution panels, source tracker navigation, study logs, backup export/import and mobile navigation.
 
 To run locally, install Playwright and Chromium, then execute:
 
