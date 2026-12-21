@@ -997,4 +997,883 @@ class Solution {
   }
 }`, 'O(n)','O(n) for the array'),
  A('Concise — StringBuilder','Normal Java format','Use the built-in reverse operation.',`class Main {
-  static String reverse(String s) {
+  static String reverse(String s) {    return new StringBuilder(s).reverse().toString();
+  }
+  public static void main(String[] args) {
+    System.out.println(reverse("hello")); // olleh
+  }
+}`, 'O(n)','O(n)')];
+ if(/character count|count.*character|frequency|compress.*string|string.*compress|run.length/.test(t)) return [
+ A('Basic — nested frequency scan','Normal Java format','For each character, count matching characters. Simple but repeats work.',`class Main {
+  static void countChars(String s) {
+    boolean[] used = new boolean[s.length()];
+    for (int i = 0; i < s.length(); i++) {
+      if (used[i]) continue;
+      int count = 1;
+      for (int j = i + 1; j < s.length(); j++) {
+        if (s.charAt(i) == s.charAt(j)) { count++; used[j] = true; }
+      }
+      System.out.print(s.charAt(i) + "" + count);
+    }
+  }
+  public static void main(String[] args) { countChars("aaaabbbcc"); }
+}`, 'O(n²)','O(n)'),
+ A('Optimised — single scan','Normal Java format','Count each consecutive run in one pass. This matches run-length encoding (aaaabbbcc → a4b3c2).',`class Main {
+  static String compress(String s) {
+    StringBuilder out = new StringBuilder();
+    for (int i = 0; i < s.length();) {
+      char ch = s.charAt(i);
+      int j = i;
+      while (j < s.length() && s.charAt(j) == ch) j++;
+      out.append(ch).append(j - i);
+      i = j;
+    }
+    return out.toString();
+  }
+  public static void main(String[] args) {
+    System.out.println(compress("aaaabbbcc")); // a4b3c2
+  }
+}`, 'O(n)','O(n)','This compresses consecutive runs, not total frequency across the entire string.')];
+ if(/palindrome/.test(t)) return [
+ A('Basic — reverse and compare','Normal Java format','Create the reversed string and compare it with the original.',`class Main {
+  static boolean isPalindrome(String s) {
+    String rev = new StringBuilder(s).reverse().toString();
+    return s.equals(rev);
+  }
+}`, 'O(n)','O(n)'),
+ A('Optimised — two pointers','Best for placements','Compare matching characters from both ends without creating another string.',`class Main {
+  static boolean isPalindrome(String s) {
+    int l = 0, r = s.length() - 1;
+    while (l < r) {
+      if (s.charAt(l) != s.charAt(r)) return false;
+      l++; r--;
+    }
+    return true;
+  }
+}`, 'O(n)','O(1)')];
+ if(/missing number/.test(t)) return [
+ A('Basic — sum formula','Normal Java function','Expected sum n(n+1)/2 minus actual sum. Use long to avoid integer overflow.',`class Solution {
+  public int missingNumber(int[] nums) {
+    long n = nums.length;
+    long expected = n * (n + 1) / 2;
+    long actual = 0;
+    for (int x : nums) actual += x;
+    return (int)(expected - actual);
+  }
+}`, 'O(n)','O(1)','Assumes values are distinct and range from 0 through n, with one missing.'),
+ A('Optimised — XOR','Best for placements','XOR cancels equal values and avoids sum overflow.',`class Solution {
+  public int missingNumber(int[] nums) {
+    int ans = nums.length;
+    for (int i = 0; i < nums.length; i++) ans ^= i ^ nums[i];
+    return ans;
+  }
+}`, 'O(n)','O(1)','Same input assumptions as the sum approach.')];
+ if(/maximum subarray|kadane/.test(t)) return [
+ A('Basic — all subarrays','Brute force','Try every start and end index while maintaining the running sum.',`class Solution {
+  public int maxSubArray(int[] a) {
+    int best = a[0];
+    for (int i = 0; i < a.length; i++) {
+      int sum = 0;
+      for (int j = i; j < a.length; j++) {
+        sum += a[j];
+        best = Math.max(best, sum);
+      }
+    }
+    return best;
+  }
+}`, 'O(n²)','O(1)'),
+ A('Optimised — Kadane algorithm','Best for placements','At each element, either extend the current subarray or start a new one.',`class Solution {
+  public int maxSubArray(int[] a) {
+    int current = a[0], best = a[0];
+    for (int i = 1; i < a.length; i++) {
+      current = Math.max(a[i], current + a[i]);
+      best = Math.max(best, current);
+    }
+    return best;
+  }
+}`, 'O(n)','O(1)','Handles all-negative arrays; assumes the input is non-empty.')];
+ if(/duplicate number|find duplicate/.test(t)) return [
+ A('Basic — HashSet','Simple and readable','Insert each number into a set; the first value already present is the duplicate.',`import java.util.*;
+class Solution {
+  public int findDuplicate(int[] nums) {
+    Set<Integer> seen = new HashSet<>();
+    for (int x : nums) if (!seen.add(x)) return x;
+    return -1;
+  }
+}`, 'O(n) average','O(n)'),
+ A('Optimised — Floyd cycle detection','O(1) extra space','Treat values as next pointers. Floyd’s slow/fast pointers locate the cycle entrance, which is the duplicate.',`class Solution {
+  public int findDuplicate(int[] nums) {
+    int slow = nums[0], fast = nums[0];
+    do { slow = nums[slow]; fast = nums[nums[fast]]; }
+    while (slow != fast);
+    slow = nums[0];
+    while (slow != fast) { slow = nums[slow]; fast = nums[fast]; }
+    return slow;
+  }
+}`, 'O(n)','O(1)','Requires the standard constraints: n+1 values, each in 1..n, with at least one duplicate.')];
+ if(/binary search/.test(t)) return [
+ A('Linear search — baseline','Basic','Check every element. Works even when the array is unsorted.',`class Main {
+  static int search(int[] a, int target) {
+    for (int i = 0; i < a.length; i++) if (a[i] == target) return i;
+    return -1;
+  }
+}`, 'O(n)','O(1)'),
+ A('Binary search — optimised','Best for sorted arrays','Compare with the middle element and discard half the remaining range.',`class Solution {
+  public int search(int[] a, int target) {
+    int lo = 0, hi = a.length - 1;
+    while (lo <= hi) {
+      int mid = lo + (hi - lo) / 2;
+      if (a[mid] == target) return mid;
+      if (a[mid] < target) lo = mid + 1; else hi = mid - 1;
+    }
+    return -1;
+  }
+}`, 'O(log n)','O(1)','Requires ascending sorted input.')];
+ if(/first non.?repeating|first unique/.test(t)) return [
+ A('Basic — nested scan','Brute force','For each character, scan the rest of the string to count its occurrences.',`class Main {
+  static int firstUnique(String s) {
+    for (int i = 0; i < s.length(); i++) {
+      int count = 0;
+      for (int j = 0; j < s.length(); j++) if (s.charAt(i) == s.charAt(j)) count++;
+      if (count == 1) return i;
+    }
+    return -1;
+  }
+}`, 'O(n²)','O(1)'),
+ A('Optimised — frequency array','Best for placements','Count first, then scan in original order to find the first character with frequency one.',`class Solution {
+  public int firstUniqChar(String s) {
+    int[] freq = new int[Character.MAX_VALUE + 1];
+    for (char c : s.toCharArray()) freq[c]++;
+    for (int i = 0; i < s.length(); i++) if (freq[s.charAt(i)] == 1) return i;
+    return -1;
+  }
+}`, 'O(n)','O(1) fixed character set')];
+
+ if(/product of array except self/.test(t)) return [
+ A('Brute force — multiply all other positions','Basic / function format','For each index, multiply every value except the current index. This is easy to understand but repeats work.',`class Solution {
+  public int[] productExceptSelf(int[] nums) {
+    int n = nums.length;
+    int[] ans = new int[n];
+    for (int i = 0; i < n; i++) {
+      int product = 1;
+      for (int j = 0; j < n; j++)
+        if (i != j) product *= nums[j];
+      ans[i] = product;
+    }
+    return ans;
+  }
+}`, 'O(n²)','O(1) extra, excluding output'),
+ A('Optimal — prefix and suffix products','Best interview solution','Build the product of all elements to the left, then multiply by the product of all elements to the right. Handles zeroes without division.',`class Solution {
+  public int[] productExceptSelf(int[] nums) {
+    int n = nums.length;
+    int[] ans = new int[n];
+    int prefix = 1;
+    for (int i = 0; i < n; i++) {
+      ans[i] = prefix;
+      prefix *= nums[i];
+    }
+    int suffix = 1;
+    for (int i = n - 1; i >= 0; i--) {
+      ans[i] *= suffix;
+      suffix *= nums[i];
+    }
+    return ans;
+  }
+}`, 'O(n)','O(1) extra, excluding output')];
+ if(/group anagrams/.test(t)) return [
+ A('Basic — sort each word as key','Function format','Anagrams have the same sorted character sequence. Group words using that sequence as a HashMap key.',`import java.util.*;
+class Solution {
+  public List<List<String>> groupAnagrams(String[] words) {
+    Map<String, List<String>> map = new HashMap<>();
+    for (String word : words) {
+      char[] chars = word.toCharArray();
+      Arrays.sort(chars);
+      String key = new String(chars);
+      map.computeIfAbsent(key, k -> new ArrayList<>()).add(word);
+    }
+    return new ArrayList<>(map.values());
+  }
+}`, 'O(n · k log k)','O(n · k)'),
+ A('Optimised — character frequency key','Function format','Build a 26-count signature for lowercase English words. This avoids sorting each word.',`import java.util.*;
+class Solution {
+  public List<List<String>> groupAnagrams(String[] words) {
+    Map<String, List<String>> map = new HashMap<>();
+    for (String word : words) {
+      int[] count = new int[26];
+      for (char c : word.toCharArray()) count[c - 'a']++;
+      StringBuilder key = new StringBuilder();
+      for (int x : count) key.append('#').append(x);
+      map.computeIfAbsent(key.toString(), k -> new ArrayList<>()).add(word);
+    }
+    return new ArrayList<>(map.values());
+  }
+}`, 'O(n · k)','O(n · k)','Assumes lowercase English letters a-z.')];
+ if(/second minimum|second-smallest/.test(t)) return [
+ A('Sort a copy','Simple approach','Sort the array and scan for the first value greater than the minimum.',`import java.util.*;
+class Main {
+  static int secondMin(int[] a) {
+    int[] b = a.clone();
+    Arrays.sort(b);
+    for (int x : b) if (x > b[0]) return x;
+    return -1;
+  }
+}`, 'O(n log n)','O(n)'),
+ A('One pass — two minima','Optimal','Maintain the smallest and second-smallest distinct values while scanning once.',`class Solution {
+  public int secondMin(int[] a) {
+    long first = Long.MAX_VALUE, second = Long.MAX_VALUE;
+    for (int x : a) {
+      if (x < first) { second = first; first = x; }
+      else if (x > first && x < second) second = x;
+    }
+    return second == Long.MAX_VALUE ? -1 : (int) second;
+  }
+}`, 'O(n)','O(1)','Returns -1 if there are fewer than two distinct values.')];
+ if(/zero.sum pairs|sum to zero.*odd|a\\[i\\].*a\\[j\\].*odd/.test(t)) return [
+ A('Brute force — check every pair','Basic','Enumerate i<j and check both the zero-sum and odd-index-sum conditions.',`class Solution {
+  public long countPairs(int[] a) {
+    long ans = 0;
+    for (int i = 0; i < a.length; i++)
+      for (int j = i + 1; j < a.length; j++)
+        if (a[i] + a[j] == 0 && (i + j) % 2 != 0) ans++;
+    return ans;
+  }
+}`, 'O(n²)','O(1)'),
+ A('Optimised — parity frequency maps','Best interview solution','For each value, count previously seen negatives at the opposite index parity. This counts each valid pair once.',`import java.util.*;
+class Solution {
+  public long countPairs(int[] a) {
+    Map<Integer, Long> even = new HashMap<>(), odd = new HashMap<>();
+    long ans = 0;
+    for (int i = 0; i < a.length; i++) {
+      Map<Integer, Long> opposite = (i % 2 == 0) ? odd : even;
+      ans += opposite.getOrDefault(-a[i], 0L);
+      Map<Integer, Long> same = (i % 2 == 0) ? even : odd;
+      same.put(a[i], same.getOrDefault(a[i], 0L) + 1);
+    }
+    return ans;
+  }
+}`, 'O(n) average','O(n)','Assumes values can be negated safely; use long keys if input may contain Integer.MIN_VALUE.')];
+ if(/move all zero|zeroes to the end|move.*zero.*end/.test(t)) return [
+ A('Extra array / copy','Basic','Copy non-zero elements first, then fill the remaining positions with zero.',`import java.util.*;
+class Main {
+  static void moveZeroes(int[] a) {
+    int[] out = new int[a.length];
+    int k = 0;
+    for (int x : a) if (x != 0) out[k++] = x;
+    System.arraycopy(out, 0, a, 0, a.length);
+  }
+}`, 'O(n)','O(n)'),
+ A('Two pointers — in place','Optimal','Write non-zero elements forward, preserving their order, then fill the tail with zeroes.',`class Solution {
+  public void moveZeroes(int[] nums) {
+    int write = 0;
+    for (int x : nums) if (x != 0) nums[write++] = x;
+    while (write < nums.length) nums[write++] = 0;
+  }
+}`, 'O(n)','O(1)')];
+ if(/sort.*0.*1.*2|only 0, 1 and 2|dutch national flag/.test(t)) return [
+ A('Counting approach','Simple','Count zeroes, ones and twos, then overwrite the array.',`class Solution {
+  public void sort012(int[] a) {
+    int[] count = new int[3];
+    for (int x : a) count[x]++;
+    int k = 0;
+    for (int v = 0; v <= 2; v++)
+      while (count[v]-- > 0) a[k++] = v;
+  }
+}`, 'O(n)','O(1)'),
+ A('Dutch National Flag — three pointers','Optimal one-pass solution','Maintain low, mid and high regions. Swap 0 left, 2 right, and advance over 1.',`class Solution {
+  public void sort012(int[] a) {
+    int low = 0, mid = 0, high = a.length - 1;
+    while (mid <= high) {
+      if (a[mid] == 0) {
+        int t = a[low]; a[low++] = a[mid]; a[mid++] = t;
+      } else if (a[mid] == 1) {
+        mid++;
+      } else {
+        int t = a[mid]; a[mid] = a[high]; a[high--] = t;
+      }
+    }
+  }
+}`, 'O(n)','O(1)')];
+ if(/toggle all bits|toggle.*most significant|binary representation.*toggle/.test(t)) return [
+ A('Build a bit mask','Recommended','Create a mask of all 1-bits up to the most significant set bit, then XOR it with n.',`class Solution {
+  public int toggleBits(int n) {
+    if (n == 0) return 1;
+    int mask = Integer.highestOneBit(n);
+    mask = (mask << 1) - 1;
+    return n ^ mask;
+  }
+}`, 'O(1)','O(1)','For positive 32-bit signed integers below 2^31. Use long for wider input.')];
+ if(/count sundays|number of sundays/.test(t)) return [
+ A('Day-by-day simulation','Basic','Advance through the N days and count days whose weekday index is Sunday.',`class Solution {
+  public int countSundays(String start, int n) {
+    String[] days = {"mon","tue","wed","thu","fri","sat","sun"};
+    int first = 0;
+    for (int i = 0; i < 7; i++)
+      if (days[i].equalsIgnoreCase(start.substring(0, 3))) first = i;
+    int count = 0;
+    for (int d = 0; d < n; d++)
+      if ((first + d) % 7 == 6) count++;
+    return count;
+  }
+}`, 'O(n)','O(1)'),
+ A('Arithmetic — first Sunday + weeks','Optimal','Compute the offset to the first Sunday, then count every seven days.',`class Solution {
+  public int countSundays(String start, int n) {
+    String[] days = {"mon","tue","wed","thu","fri","sat","sun"};
+    int firstDay = -1;
+    for (int i = 0; i < 7; i++)
+      if (days[i].equalsIgnoreCase(start.substring(0, 3))) firstDay = i;
+    if (firstDay < 0 || n <= 0) return 0;
+    int firstSunday = (6 - firstDay + 7) % 7;
+    if (firstSunday == 0) firstSunday = 0;
+    if (firstSunday >= n) return 0;
+    return 1 + (n - 1 - firstSunday) / 7;
+  }
+}`, 'O(1)','O(1)','Uses zero-based day offsets; day 1 is the month start.')];
+ if(/product of digits/.test(t)) return [
+ A('String traversal','Handles leading zeroes in input text','Read the digits as a string and multiply each digit.',`class Main {
+  static long productDigits(String s) {
+    long product = 1;
+    for (char c : s.toCharArray()) product *= c - '0';
+    return product;
+  }
+}`, 'O(d)','O(1)'),
+ A('Arithmetic digit extraction','Normal integer format','Repeatedly take n % 10 and divide by 10.',`class Solution {
+  public long productDigits(long n) {
+    if (n == 0) return 0;
+    n = Math.abs(n);
+    long product = 1;
+    while (n > 0) {
+      product *= n % 10;
+      n /= 10;
+    }
+    return product;
+  }
+}`, 'O(d)','O(1)')];
+ if(/maximum element and its index|max.*index.*array/.test(t)) return [
+ A('One pass — keep first maximum','Function format','Track the maximum value and its index. Update only on a strictly greater value to retain the first index.',`class Solution {
+  public int[] maxAndIndex(int[] a) {
+    if (a.length == 0) return new int[]{-1, -1};
+    int max = a[0], index = 0;
+    for (int i = 1; i < a.length; i++) {
+      if (a[i] > max) { max = a[i]; index = i; }
+    }
+    return new int[]{max, index};
+  }
+}`, 'O(n)','O(1)')];
+ if(/decimal to n.base|convert decimal.*base|n.base notation/.test(t)) return [
+ A('Repeated division — remainder stack','Function format','Repeatedly divide by the base, collect remainders, then reverse them.',`class Solution {
+  public String toBase(int base, long num) {
+    if (base < 2 || base > 36 || num < 0) throw new IllegalArgumentException();
+    if (num == 0) return "0";
+    String digits = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    StringBuilder out = new StringBuilder();
+    while (num > 0) {
+      out.append(digits.charAt((int)(num % base)));
+      num /= base;
+    }
+    return out.reverse().toString();
+  }
+}`, 'O(log_base n)','O(log_base n)')];
+ if(/count carries|number of carries/.test(t)) return [
+ A('Digit-by-digit simulation','Function format','Add corresponding digits from right to left and carry into the next position.',`class Solution {
+  public int numberOfCarries(int a, int b) {
+    int carry = 0, count = 0;
+    while (a > 0 || b > 0) {
+      int sum = a % 10 + b % 10 + carry;
+      carry = sum >= 10 ? 1 : 0;
+      if (carry == 1) count++;
+      a /= 10; b /= 10;
+    }
+    return count;
+  }
+}`, 'O(d)','O(1)')];
+ if(/final coordinates|grid movement|u, d, l and r|moves.*coordinates/.test(t)) return [
+ A('Direct simulation','Simple / function format','Update x or y for each movement character.',`class Solution {
+  public int[] finalPosition(String moves) {
+    int x = 0, y = 0;
+    for (char c : moves.toCharArray()) {
+      if (c == 'R') x++;
+      else if (c == 'L') x--;
+      else if (c == 'U') y++;
+      else if (c == 'D') y--;
+    }
+    return new int[]{x, y};
+  }
+}`, 'O(n)','O(1)'),
+ A('Count opposite directions','Alternative','Count each direction, then subtract opposing moves.',`class Solution {
+  public int[] finalPosition(String moves) {
+    int right = 0, left = 0, up = 0, down = 0;
+    for (char c : moves.toCharArray()) {
+      if (c == 'R') right++;
+      else if (c == 'L') left++;
+      else if (c == 'U') up++;
+      else if (c == 'D') down++;
+    }
+    return new int[]{right - left, up - down};
+  }
+}`, 'O(n)','O(1)')];
+ if(/sum of distances between three points|three 2d points|distance between three points/.test(t)) return [
+ A('Pairwise Euclidean distance','Normal Java format','Calculate distances AB, BC and CA using the Euclidean distance formula.',`class Solution {
+  static double distance(double x1, double y1, double x2, double y2) {
+    return Math.hypot(x2 - x1, y2 - y1);
+  }
+  public double totalDistance(double[] a, double[] b, double[] c) {
+    return distance(a[0],a[1],b[0],b[1])
+         + distance(b[0],b[1],c[0],c[1])
+         + distance(c[0],c[1],a[0],a[1]);
+  }
+}`, 'O(1)','O(1)')];
+
+ if(/operation choices|operation code c|integer a\/b/.test(t)) return [
+ A('If-else implementation','Basic / function format','Check the operation code and return the corresponding arithmetic result.',`class Solution {
+  public int operationChoices(int c, int a, int b) {
+    if (c == 1) return a + b;
+    if (c == 2) return a - b;
+    if (c == 3) return a * b;
+    if (c == 4) {
+      if (b == 0) throw new ArithmeticException("Division by zero");
+      return a / b;
+    }
+    throw new IllegalArgumentException("Invalid operation");
+  }
+}`, 'O(1)','O(1)','Assumes c=1:add, 2:subtract, 3:multiply, 4:integer divide, matching PrepInsta sample output. The source prose contains a conflicting c=2 bullet.'),
+ A('Switch implementation','Alternative / clean control flow','Use switch for an explicit mapping from operation code to arithmetic.',`class Solution {
+  public int operationChoices(int c, int a, int b) {
+    switch (c) {
+      case 1: return a + b;
+      case 2: return a - b;
+      case 3: return a * b;
+      case 4:
+        if (b == 0) throw new ArithmeticException("Division by zero");
+        return a / b;
+      default: throw new IllegalArgumentException("Invalid operation");
+    }
+  }
+}`, 'O(1)','O(1)','Same assumption as above; verify the intended mapping because the source page is inconsistent.')];
+
+ if(/maximum count of 'a'|maximum number of a|blocks of length/.test(t)) return [
+ A('Single pass over non-overlapping blocks','Function format','Count a characters in each consecutive block of length k and retain the maximum.',`class Solution {
+  public int maxAInBlocks(String s, int k) {
+    if (k <= 0) throw new IllegalArgumentException();
+    int best = 0, count = 0;
+    for (int i = 0; i < s.length(); i++) {
+      if (s.charAt(i) == 'a') count++;
+      if ((i + 1) % k == 0 || i == s.length() - 1) {
+        best = Math.max(best, count);
+        count = 0;
+      }
+    }
+    return best;
+  }
+}`, 'O(n)','O(1)','Assumes fixed, non-overlapping blocks; the final block may be shorter.')];
+
+
+ if(/move all hashes|hashes to the front|movehash/.test(t)) return [
+ A('Two strings — simple','Basic / function format','Collect hashes and normal characters separately, then join them.',`class Solution {
+  public String moveHash(String s) {
+    StringBuilder hashes = new StringBuilder();
+    StringBuilder rest = new StringBuilder();
+    for (char c : s.toCharArray()) {
+      if (c == '#') hashes.append(c);
+      else rest.append(c);
+    }
+    return hashes.append(rest).toString();
+  }
+}`, 'O(n)','O(n)'),
+ A('Single StringBuilder','Alternative','Insert hashes at the front and append other characters. This is concise, though repeated front insertion can be costly; use reverse traversal or two buffers for large inputs.',`class Solution {
+  public String moveHash(String s) {
+    int count = 0;
+    StringBuilder rest = new StringBuilder();
+    for (char c : s.toCharArray()) {
+      if (c == '#') count++;
+      else rest.append(c);
+    }
+    return "#".repeat(count) + rest;
+  }
+}`, 'O(n)','O(n)','Uses String.repeat (Java 11+).')];
+ if(/run.length|consecutive characters|compress consecutive|character compression/.test(t)) return [
+ A('Scan consecutive runs','Optimal','Count each run of equal adjacent characters and append the character and count (omit 1 if required by the prompt).',`class Solution {
+  public String compress(String s) {
+    StringBuilder out = new StringBuilder();
+    for (int i = 0; i < s.length();) {
+      int j = i;
+      while (j < s.length() && s.charAt(j) == s.charAt(i)) j++;
+      out.append(s.charAt(i));
+      if (j - i > 1) out.append(j - i);
+      i = j;
+    }
+    return out.toString();
+  }
+}`, 'O(n)','O(n)','Matches PrepInsta examples where single occurrences are printed without a 1.')];
+ if(/spiral matrix/.test(t)) return [
+ A('Boundary traversal','Optimal','Keep top, bottom, left and right boundaries. Traverse each edge and shrink the boundaries.',`import java.util.*;
+class Solution {
+  public List<Integer> spiralOrder(int[][] a) {
+    List<Integer> out = new ArrayList<>();
+    if (a.length == 0) return out;
+    int top=0, bottom=a.length-1, left=0, right=a[0].length-1;
+    while (top<=bottom && left<=right) {
+      for (int c=left;c<=right;c++) out.add(a[top][c]);
+      top++;
+      for (int r=top;r<=bottom;r++) out.add(a[r][right]);
+      right--;
+      if (top<=bottom) {
+        for (int c=right;c>=left;c--) out.add(a[bottom][c]);
+        bottom--;
+      }
+      if (left<=right) {
+        for (int r=bottom;r>=top;r--) out.add(a[r][left]);
+        left++;
+      }
+    }
+    return out;
+  }
+}`, 'O(rows × cols)','O(1) extra, excluding output')];
+ if(/frequency of each array|occurrence count|occurred in the array/.test(t)) return [
+ A('Nested loops','Basic','For each value, check whether it appeared earlier; if not, count all its occurrences.',`class Solution {
+  public void printFrequency(int[] a) {
+    for (int i=0;i<a.length;i++) {
+      boolean seen=false;
+      for (int j=0;j<i;j++) if (a[j]==a[i]) seen=true;
+      if (seen) continue;
+      int count=0;
+      for (int x:a) if (x==a[i]) count++;
+      System.out.println(a[i]+" occurs "+count+" times");
+    }
+  }
+}`, 'O(n²)','O(1)'),
+ A('LinkedHashMap','Optimal / preserves first appearance','Use a LinkedHashMap so each distinct number is printed in its first-seen order.',`import java.util.*;
+class Solution {
+  public void printFrequency(int[] a) {
+    Map<Integer,Integer> freq = new LinkedHashMap<>();
+    for (int x:a) freq.put(x,freq.getOrDefault(x,0)+1);
+    for (Map.Entry<Integer,Integer> e:freq.entrySet())
+      System.out.println(e.getKey()+" occurs "+e.getValue()+" times");
+  }
+}`, 'O(n) average','O(k)')];
+ if(/tyres for each dealership|tyres.*cars|dealership/.test(t)) return [
+ A('Direct arithmetic','Optimal','Each car contributes four tyres and each bike contributes two.',`class Solution {
+  public long[] tyres(int[][] dealerships) {
+    long[] ans = new long[dealerships.length];
+    for (int i=0;i<dealerships.length;i++)
+      ans[i] = 4L*dealerships[i][0] + 2L*dealerships[i][1];
+    return ans;
+  }
+}`, 'O(n)','O(n)')];
+ if(/gcd of two|greatest common divisor/.test(t)) return [
+ A('Repeated subtraction','Basic','Subtract the smaller positive value from the larger until both values are equal.',`class Solution {
+  public int gcd(int a, int b) {
+    a=Math.abs(a); b=Math.abs(b);
+    while (a!=b) {
+      if (a>b) a-=b;
+      else b-=a;
+    }
+    return a;
+  }
+}`, 'O(max(a,b)) worst-case','O(1)'),
+ A('Euclidean algorithm','Optimal','Replace (a,b) with (b,a mod b) until b becomes zero.',`class Solution {
+  public int gcd(int a, int b) {
+    a=Math.abs(a); b=Math.abs(b);
+    while (b!=0) {
+      int r=a%b;
+      a=b;
+      b=r;
+    }
+    return a;
+  }
+}`, 'O(log min(a,b))','O(1)')];
+ if(/lcm of three|least common multiple/.test(t)) return [
+ A('GCD-based LCM','Optimal','Compute LCM pairwise using a/gcd(a,b)*b to reduce overflow risk.',`class Solution {
+  static long gcd(long a,long b) {
+    while (b!=0) { long r=a%b; a=b; b=r; }
+    return Math.abs(a);
+  }
+  static long lcm(long a,long b) {
+    if (a==0 || b==0) return 0;
+    return Math.abs((a/gcd(a,b))*b);
+  }
+  public long lcmThree(long a,long b,long c) {
+    return lcm(lcm(a,b),c);
+  }
+}`, 'O(log(max value))','O(1)')];
+ if(/prime number|check whether.*prime/.test(t)) return [
+ A('Trial division to square root','Optimal for one number','Check divisors only up to √n; handle n≤1 and even numbers separately.',`class Solution {
+  public boolean isPrime(int n) {
+    if (n<=1) return false;
+    if (n==2) return true;
+    if (n%2==0) return false;
+    for (int i=3;i<=n/i;i+=2)
+      if (n%i==0) return false;
+    return true;
+  }
+}`, 'O(√n)','O(1)')];
+ if(/remove vowels/.test(t)) return [
+ A('StringBuilder scan','Optimal','Append only characters that are not vowels, preserving order.',`class Solution {
+  public String removeVowels(String s) {
+    StringBuilder out = new StringBuilder();
+    for (char c:s.toCharArray()) {
+      if ("aeiouAEIOU".indexOf(c)==-1) out.append(c);
+    }
+    return out.toString();
+  }
+}`, 'O(n)','O(n)')];
+ if(/sum of odd digits/.test(t)) return [
+ A('Digit extraction','Optimal','Take the last digit with modulo 10, add it if odd, then divide by 10.',`class Solution {
+  public int sumOddDigits(long n) {
+    n=Math.abs(n);
+    int sum=0;
+    while (n>0) {
+      int d=(int)(n%10);
+      if (d%2==1) sum+=d;
+      n/=10;
+    }
+    return sum;
+  }
+}`, 'O(d)','O(1)')];
+ if(/transpose of a matrix/.test(t)) return [
+ A('Create transposed matrix','Works for rectangular matrices','Swap row and column indices: result[j][i] = matrix[i][j].',`class Solution {
+  public int[][] transpose(int[][] a) {
+    int rows=a.length, cols=a[0].length;
+    int[][] out=new int[cols][rows];
+    for (int i=0;i<rows;i++)
+      for (int j=0;j<cols;j++)
+        out[j][i]=a[i][j];
+    return out;
+  }
+}`, 'O(r × c)','O(r × c)')];
+ if(/largest element in each.*row|maximum.*each row/.test(t)) return [
+ A('Scan each row','Optimal','Find the maximum independently for every row.',`class Solution {
+  public int[] rowMax(int[][] a) {
+    int[] ans=new int[a.length];
+    for (int i=0;i<a.length;i++) {
+      int max=Integer.MIN_VALUE;
+      for (int x:a[i]) max=Math.max(max,x);
+      ans[i]=max;
+    }
+    return ans;
+  }
+}`, 'O(r × c)','O(r)')];
+ if(/balanced parentheses|balanced brackets|check balanced/.test(t)) return [
+ A('Stack','Optimal','Push opening brackets. For each closing bracket, verify it matches the stack top. At the end the stack must be empty.',`import java.util.*;
+class Solution {
+  public boolean isBalanced(String s) {
+    Deque<Character> st=new ArrayDeque<>();
+    for (char c:s.toCharArray()) {
+      if (c=='(' || c=='[' || c=='{') st.push(c);
+      else if (c==')' || c==']' || c=='}') {
+        if (st.isEmpty()) return false;
+        char o=st.pop();
+        if ((c==')' && o!='(') || (c==']' && o!='[') || (c=='}' && o!='{'))
+          return false;
+      }
+    }
+    return st.isEmpty();
+  }
+}`, 'O(n)','O(n)')];
+ if(/distinct elements of an array|print distinct/.test(t)) return [
+ A('Nested loops','Basic','Print an element only if it has not appeared earlier.',`class Solution {
+  public void printDistinct(int[] a) {
+    for (int i=0;i<a.length;i++) {
+      boolean seen=false;
+      for (int j=0;j<i;j++) if (a[i]==a[j]) seen=true;
+      if (!seen) System.out.print(a[i]+" ");
+    }
+  }
+}`, 'O(n²)','O(1)'),
+ A('LinkedHashSet','Optimal','A LinkedHashSet removes duplicates and preserves insertion order.',`import java.util.*;
+class Solution {
+  public void printDistinct(int[] a) {
+    Set<Integer> set=new LinkedHashSet<>();
+    for (int x:a) set.add(x);
+    for (int x:set) System.out.print(x+" ");
+  }
+}`, 'O(n) average','O(n)')];
+ if(/matrix multiplication/.test(t)) return [
+ A('Three nested loops','Standard','For each output cell (i,j), accumulate A[i][k] × B[k][j].',`class Solution {
+  public int[][] multiply(int[][] a,int[][] b) {
+    int r=a.length, k=a[0].length, c=b[0].length;
+    if (k!=b.length) throw new IllegalArgumentException("Incompatible dimensions");
+    int[][] out=new int[r][c];
+    for (int i=0;i<r;i++)
+      for (int j=0;j<c;j++)
+        for (int x=0;x<k;x++) out[i][j]+=a[i][x]*b[x][j];
+    return out;
+  }
+}`, 'O(r × k × c)','O(r × c)')];
+ if(/sum.*divisible by both 3 and 5|sum of numbers divisible/.test(t)) return [
+ A('Loop through the range','Basic','Check each number and add it if divisible by 15.',`class Solution {
+  public long sumDivisibleBy3And5(int m,int n) {
+    long sum=0;
+    for (int x=m;x<=n;x++)
+      if (x%15==0) sum+=x;
+    return sum;
+  }
+}`, 'O(n-m+1)','O(1)'),
+ A('Arithmetic progression','Optimal','Find the first multiple of 15 in the range, count the terms, then use the arithmetic-series sum.',`class Solution {
+  public long sumDivisibleBy3And5(long m,long n) {
+    long first=((m+14)/15)*15;
+    if (first>n) return 0;
+    long count=(n-first)/15+1;
+    long last=first+(count-1)*15;
+    return count*(first+last)/2;
+  }
+}`, 'O(1)','O(1)')];
+ if(/maximum number of monsters|defeat.*monsters/.test(t)) return [
+ A('Greedy — sort by required power','Recommended','Sort monsters by required experience. Fight the currently easiest monster whenever experience is sufficient, then add its bonus.',`import java.util.*;
+class Solution {
+  public int maxMonsters(int initial, int[][] monsters) {
+    Arrays.sort(monsters, Comparator.comparingInt(x -> x[0]));
+    long exp=initial;
+    int defeated=0;
+    for (int[] m:monsters) {
+      if (exp<m[0]) continue;
+      exp+=m[1];
+      defeated++;
+    }
+    return defeated;
+  }
+}`, 'O(n log n)','O(1) extra excluding sort','This greedy ordering assumes defeating a monster only increases experience (non-negative bonus). Confirm original constraints.')];
+ if(/count divisibility.constrained arrays|arrays.*divisible by the previous|a\\[i\\+1\\].*divisible/.test(t)) return [
+ A('Dynamic programming','Optimal for moderate n,k','dp[len][v] counts sequences of current length ending at v. Transition from divisors d of v.',`class Solution {
+  static final int MOD=10000;
+  public int countArrays(int n,int k) {
+    int[] dp=new int[n+1];
+    Arrays.fill(dp,1); // length 1: [v]
+    for (int len=2;len<=k;len++) {
+      int[] next=new int[n+1];
+      for (int v=1;v<=n;v++)
+        for (int multiple=v;multiple<=n;multiple+=v)
+          next[multiple]=(next[multiple]+dp[v])%MOD;
+      dp=next;
+    }
+    int ans=0;
+    for (int v=1;v<=n;v++) ans=(ans+dp[v])%MOD;
+    return ans;
+  }
+}`, 'O(k × n log n)','O(n)','This counts non-decreasing divisibility chains, including repeated values, as stated.')];
+ if(/maximum exercises|exhaust energy|minimum exercises/.test(t)) return [
+ A('Sort drains descending','Greedy','Each exercise can be used twice. Use the largest drains first until the remaining energy is ≤0.',`import java.util.*;
+class Solution {
+  public int minExercises(int energy,int[] a) {
+    Arrays.sort(a);
+    long drained=0;
+    int used=0;
+    for (int i=a.length-1;i>=0;i--) {
+      for (int repeat=0;repeat<2;repeat++) {
+        drained+=a[i];
+        used++;
+        if (drained>=energy) return used;
+      }
+    }
+    return -1;
+  }
+}`, 'O(n log n)','O(1) extra excluding sort')];
+ if(/maximum equal contiguous pieces|identical.*pieces|rearrange.*string.*pieces/.test(t)) return [
+ A('GCD of character frequencies','Optimal','The number of equal pieces must divide every character frequency. The maximum number of pieces is the GCD of all non-zero frequencies.',`class Solution {
+  static int gcd(int a,int b) {
+    while (b!=0) { int r=a%b; a=b; b=r; }
+    return a;
+  }
+  public int maxPieces(String s) {
+    int[] f=new int[Character.MAX_VALUE+1];
+    for (char c:s.toCharArray()) f[c]++;
+    int g=0;
+    for (int x:f) if (x>0) g=gcd(g,x);
+    return g;
+  }
+}`, 'O(n + alphabet)','O(alphabet)','Assumes the string can be rearranged arbitrarily before cutting into equal contiguous blocks.')];
+
+ if(/anagram/.test(t)) return [
+ A('Basic — sort and compare','Simple','Sort both strings; anagrams have identical sorted character sequences.',`import java.util.*;
+class Solution {
+  public boolean isAnagram(String a, String b) {
+    if (a.length() != b.length()) return false;
+    char[] x = a.toCharArray(), y = b.toCharArray();
+    Arrays.sort(x); Arrays.sort(y);
+    return Arrays.equals(x, y);
+  }
+}`, 'O(n log n)','O(n)'),
+ A('Optimised — frequency count','Best for fixed alphabet','Increment counts for one string and decrement for the other.',`class Solution {
+  public boolean isAnagram(String a, String b) {
+    if (a.length() != b.length()) return false;
+    int[] count = new int[26];
+    for (int i = 0; i < a.length(); i++) {
+      count[a.charAt(i) - 'a']++;
+      count[b.charAt(i) - 'a']--;
+    }
+    for (int x : count) if (x != 0) return false;
+    return true;
+  }
+}`, 'O(n)','O(1)','Assumes lowercase English letters a-z; adapt for Unicode or unrestricted characters.')];
+ return null;
+}
+function solutionPanelHtml(q){
+ const solutions=javaSolutionsFor(q)||[];
+ const explain=q.quickExplain?`<div class="answer-intuition"><b>Understand it fast · ${escapeHtml(q.topicGroup||'Problem pattern')}</b><p>${escapeHtml(q.quickExplain)}</p>${q.whatReported?`<p><b>What the source says:</b> ${escapeHtml(q.whatReported)}</p>`:''}</div>`:'';
+ const codeHtml=solutions.map((z,i)=>`<section class="solution-option"><div class="solution-heading"><b>${i+1}. ${escapeHtml(z.title)}</b><span class="solution-kind">${escapeHtml(z.kind)}</span></div><p><b>Approach:</b> ${escapeHtml(z.idea)}</p><pre><code>${escapeHtml(z.code)}</code></pre><p class="complexity">Time: ${escapeHtml(z.time)} · Space: ${escapeHtml(z.space)}</p>${z.note?`<p class="solution-note">Note: ${escapeHtml(z.note)}</p>`:''}<button class="btn small" data-copy-alt="${q.id}" data-alt-index="${i}">Copy this version</button></section>`).join('');
+ const noCode=!solutions.length?`<div class="answer-intuition"><b>Answer status: approach available; exact code not asserted</b><p>${q.quickExplain? 'The source provides the approach, but not enough precise input/output constraints to write a trustworthy exact implementation. Use the reasoning above, then confirm the full statement before coding.':'The source does not contain enough detail to derive an answer. Open the original report and confirm the complete statement before solving.'}</p></div>`:'';
+ return `<div class="solution-panel hidden" id="solution-${q.id}"><h4>Answer & understanding · ${solutions.length?solutions.length+' Java / SQL approach'+(solutions.length===1?'':'es'):'source approach'}</h4><p class="solution-intro">Read the idea first, dry-run one example, then explain the invariant and complexity aloud. Code is shown only when the statement is clear enough to support it.</p>${explain}${codeHtml||noCode}</div>`;
+}
+function cardHtml(q){const pr=p(q),isDone=pr.status==='Completed',src=q.url?`<a class="source-link" href="${escapeHtml(q.url)}" target="_blank" rel="noopener noreferrer">↗ Original source</a>`:'';return `<article class="question-card ${isDone?'done':''}" id="card-${q.id}"><div class="question-top"><button class="tickbox ${isDone?'checked':''}" data-complete="${q.id}" aria-label="${isDone?'Mark not completed':'Mark completed'} ${q.id}">${isDone?'✓':'✓'}</button><div class="question-main"><div class="question-title-line"><span class="qid">${q.id}</span><span class="question-title">${escapeHtml(q.pattern||'Coding question')}</span>${priorityPill(q.priority)}<span class="pill ${evidenceKind(q)==='recent'?'good':evidenceKind(q)==='weak'?'b':'practice'}">${evidenceLabel(q)}</span></div><div class="question-desc">${escapeHtml(q.question)}</div><div class="question-meta"><span class="tiny">${escapeHtml(q.company)}</span><span class="tiny">${escapeHtml(q.topicGroup)}</span><span class="tiny">${escapeHtml(q.round)}</span></div></div><div class="question-side"><select class="select status-select" data-status-select="${q.id}" data-status="${escapeHtml(pr.status)}" aria-label="Status for ${q.id}">${STATUS.map(s=>`<option ${pr.status===s?'selected':''}>${s}</option>`).join('')}</select><button class="btn small" data-solution="${q.id}">⌘ View Java solutions</button><button class="btn small" data-details="${q.id}">▾ Notes & review</button></div></div>${solutionPanelHtml(q)}${practiceLinksHtml(q)}<div class="question-bottom"><span class="meta-small">◷ ${q.minutes?q.minutes+' min estimate':'No time estimate'}</span><span class="meta-small">▣ ${escapeHtml(q.date||'Date not specified')}</span><span class="meta-small">◉ ${escapeHtml(q.track||'Track not specified')}</span>${src}<span style="margin-left:auto"></span><button class="details-toggle" data-details="${q.id}">${pr.notes?'✎ Edit notes':'＋ Add notes'}</button></div><div class="details hidden" id="details-${q.id}"><div class="details-grid"><div><label class="label" for="note-${q.id}">Your notes / approach</label><textarea class="field notes-area" id="note-${q.id}" data-note="${q.id}" placeholder="Approach, edge cases, mistakes, complexity…">${escapeHtml(pr.notes)}</textarea></div><div><label class="label" for="confidence-${q.id}">Confidence</label><select class="field field-full" id="confidence-${q.id}" data-confidence="${q.id}"><option value="0" ${+pr.confidence===0?'selected':''}>Not rated</option><option value="1" ${+pr.confidence===1?'selected':''}>1 · Need help</option><option value="2" ${+pr.confidence===2?'selected':''}>2 · Weak</option><option value="3" ${+pr.confidence===3?'selected':''}>3 · Getting there</option><option value="4" ${+pr.confidence===4?'selected':''}>4 · Confident</option><option value="5" ${+pr.confidence===5?'selected':''}>5 · Interview-ready</option></select><label class="label" style="margin-top:13px" for="review-${q.id}">Next revision date</label><input class="field field-full" type="date" id="review-${q.id}" data-review="${q.id}" value="${escapeHtml(pr.nextReview||'')}"></div><div><label class="label" for="attempts-${q.id}">Attempts</label><input class="field field-full" type="number" min="0" id="attempts-${q.id}" data-attempts="${q.id}" value="${+pr.attempts||0}"><label class="inline-check"><input type="checkbox" data-solo="${q.id}" ${pr.solvedSolo?'checked':''}> Solved independently</label><div class="meta-small" style="margin-top:12px">Last practiced: ${escapeHtml(pr.lastPracticed||'Not recorded')}</div></div></div><div class="details-footer"><button class="btn small primary" data-save-details="${q.id}">Save details</button><button class="btn small" data-logq="${q.id}">＋ Log practice</button>${q.notes?`<span class="meta-small">Research note: ${escapeHtml(q.notes)}</span>`:''}</div></div></article>`}
+function renderCompanyGrid(){const companies=unique('company');$('companyGrid').innerHTML=companies.map(name=>{const xs=QUESTIONS.filter(q=>q.company===name),done=xs.filter(q=>p(q).status==='Completed').length,prog=xs.filter(q=>p(q).status==='In Progress').length,review=xs.filter(q=>p(q).status==='Review').length;const initials=name==='Cross-company practice'?'CC':name.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();return `<article class="company-card"><div class="company-head"><div class="company-icon">${initials}</div><div><div class="company-name">${escapeHtml(name)}</div><div class="company-total">${xs.length} questions · ${name==='Cross-company practice'?'Foundational preparation':'Company-specific reports and tracks'}</div></div></div><div class="company-stat"><span style="color:var(--muted)">Completion</span><strong>${pct(done,xs.length)}%</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${pct(done,xs.length)}%"></div></div><div class="split" style="margin-top:13px"><span class="meta-small">${done} completed</span><span class="meta-small">${xs.length-done} remaining</span></div><div class="split" style="margin-top:8px"><span class="tiny">${prog} in progress</span><span class="tiny">${review} to review</span></div><button class="btn small" style="width:100%;margin-top:14px" data-company-bank="${escapeHtml(name)}">Open questions →</button></article>`}).join('')}
+function renderReviewDue(){const today=localDate(new Date());const arr=QUESTIONS.filter(q=>p(q).nextReview&&p(q).nextReview<=today&&p(q).status!=='Completed').sort((a,b)=>p(a).nextReview.localeCompare(p(b).nextReview)).slice(0,8);$('reviewDueList').innerHTML=arr.length?arr.map(q=>`<div class="queue-item"><div class="qindex">${q.id}</div><div><div class="qtitle">${escapeHtml(q.pattern)}</div><div class="qmeta"><span class="tiny">Due ${escapeHtml(p(q).nextReview)}</span><span class="tiny">${escapeHtml(q.topicGroup)}</span></div></div><button class="btn small" data-openq="${q.id}">Review</button></div>`).join(''):'<div class="empty"><b>No overdue revision dates.</b>Set a next revision date in a the question details panel to build a review queue.</div>'}
+function renderLogs(){const logs=[...state.logs].sort((a,b)=>(b.createdAt||b.date||'').localeCompare(a.createdAt||a.date||''));$('logTable').innerHTML=logs.length?`<table class="log-table"><thead><tr><th>Date</th><th>Question</th><th>Duration</th><th>Outcome</th><th>Notes</th><th></th></tr></thead><tbody>${logs.map(l=>{const q=QUESTIONS.find(x=>x.id===l.qid);const cls=l.outcome==='Need revision'?'review':l.outcome==='Could not solve'?'stuck':'';return `<tr><td>${escapeHtml(l.date)}</td><td><b>${escapeHtml(l.qid)}</b><div style="color:var(--muted);margin-top:3px">${escapeHtml(q?.pattern||'Question')}</div></td><td>${formatMinutes(+l.duration||0)}</td><td><span class="outcome ${cls}">${escapeHtml(l.outcome)}</span></td><td>${escapeHtml(l.notes||'—')}</td><td><button class="btn small danger" data-deletelog="${escapeHtml(l.id)}">Delete</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty"><b>No study sessions yet.</b>Log a session after each practice attempt to measure time and identify revision needs.</div>';$('navLogs').textContent=state.logs.length;$('logCounter').textContent=`${state.logs.length} sessions`;}
+
+function trackerStatusClass(status){
+ if(status==='Already covered'||status==='Duplicate report - linked to imported question')return 'covered';
+ if(status==='Missing - added')return 'new';
+ if(status==='Related variant added')return 'related';
+ return 'caution';
+}
+function renderTracker(){
+ const company=$('trackerCompany')?.value||'', topic=$('trackerTopic')?.value||'', status=$('trackerStatus')?.value||'', term=($('trackerSearch')?.value||'').trim().toLowerCase();
+ const filtered=TRACKER_ENTRIES.filter(e=>{
+  if(company&&e.company!==company)return false;
+  if(topic&&e.section!==topic)return false;
+  if(status&&e.coverageStatus!==status)return false;
+  const hay=[e.title,e.reported,e.keyIdea,e.company,e.section,e.trackRound,e.evidenceLabel,e.sourceText].join(' ').toLowerCase();
+  return !term||hay.includes(term);
+ });
+ $('trackerCount').textContent=`Showing ${filtered.length} of ${TRACKER_ENTRIES.length} entries`;
+ $('trackerList').innerHTML=filtered.map(e=>{
+  const cls=trackerStatusClass(e.coverageStatus);
+  const source=e.sourceUrl?`<a class="source-link" href="${escapeHtml(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">↗ Source</a>`:'';
+  const bank=e.questionId?`<button class="btn small" data-openq="${escapeHtml(e.questionId)}">Open ${escapeHtml(e.questionId)} in question bank →</button>`:'';
+  const related=e.relatedIds?.length?`<span class="tiny">Related bank IDs: ${escapeHtml(e.relatedIds.join(', '))}</span>`:'';
+  const answer=e.keyIdea?`<div class="tracker-card-body"><p><b>Approach / answer:</b> ${escapeHtml(e.keyIdea)}</p></div>`:'';
+  const reported=e.reported?`<div class="tracker-card-body"><b>Reported prompt:</b> ${escapeHtml(e.reported)}</div>`:'';
+  const notes=e.coverageStatus==='Unverified lead - statement missing'?'<p class="answer-caveat">No problem statement is present in the source. It is tracked as a lead only; no answer has been invented.</p>':e.coverageStatus==='Format note'?'<p class="answer-caveat">Assessment-format information, not a coding problem.</p>':'';
+  return `<article class="tracker-card"><div class="tracker-card-head"><div><div class="tracker-card-title"><span class="qid">TRK-${String(e.sourceIndex).padStart(3,'0')}</span> · ${escapeHtml(e.title)}</div><div class="tracker-card-meta"><span class="tiny">${escapeHtml(e.company||'Company not specified')}</span><span class="tiny">${escapeHtml(e.section)}</span><span class="tiny">${escapeHtml(e.priority||'Priority not stated')}</span><span class="tiny">${escapeHtml(e.evidenceLabel||'Evidence not stated')}</span><span class="tiny">${escapeHtml(e.difficulty||'Difficulty not stated')}</span></div></div><span class="coverage-tag ${cls}">${escapeHtml(e.coverageStatus)}</span></div>${reported}${answer}${notes}<div class="tracker-card-foot"><span class="meta-small">${escapeHtml(e.trackRound||'Round not specified')} · ${escapeHtml(e.date||'Date not specified')}</span><div class="tracker-card-actions">${bank}${source}${related}</div></div></article>`;
+ }).join('')||'<div class="empty"><b>No matching tracker entries.</b>Change the company, topic or status filters.</div>';
+}
+function fillTrackerFilters(){
+ const companies=[...new Set(TRACKER_ENTRIES.map(e=>e.company).filter(Boolean))].sort();
+ const topics=[...new Set(TRACKER_ENTRIES.map(e=>e.section).filter(Boolean))].sort();
+ const statuses=[...new Set(TRACKER_ENTRIES.map(e=>e.coverageStatus).filter(Boolean))];
+ $('trackerCompany').innerHTML='<option value="">All companies</option>'+companies.map(x=>`<option>${escapeHtml(x)}</option>`).join('');
+ $('trackerTopic').innerHTML='<option value="">All topics</option>'+topics.map(x=>`<option>${escapeHtml(x)}</option>`).join('');
+ $('trackerStatus').innerHTML='<option value="">All coverage statuses</option>'+statuses.map(x=>`<option>${escapeHtml(x)}</option>`).join('');
+}
+
+function renderAll(){const trendTotal=$('trendTotal');if(trendTotal)trendTotal.textContent=QUESTIONS.length;updateCounters();renderTopicBars();renderCompanyBars();renderQueue();renderBank();renderCompanyGrid();renderStatusAnalytics();renderReviewDue();renderLogs();if($('trackerList'))renderTracker();}
+const viewMeta={dashboard:['YOUR PREPARATION, MEASURED','Placement Command Center','A single place to track coding questions, revision, interview readiness and daily practice.'],bank:['SEARCH · SOLVE · REVIEW','Question bank','Search, filter and work through the 2027 placement question set.'],companies:['HIRING TRACK READINESS','Company progress','Track your preparation for Infosys, TCS, Accenture, Capgemini, Cognizant and Wipro.'],analytics:['FIND THE GAPS','Topic analytics','See where you are confident and where more practice is needed.'],studylog:['CONSISTENCY BUILDS RESULTS','Study log','Record practice time, outcomes and the things you need to revisit.'],trends:['RECENT REPORTS · REPEATED PATTERNS','2026–27 Trend Radar','Review fresh candidate reports, recurring coding patterns and source confidence.'],tracker:['SOURCE COVERAGE · 184 IMPORTED RECORDS','Source tracker audit','Review every entry from the uploaded PDF and TXT, see which questions were already covered, and open added solutions.']};
+function goView(name){if(!viewMeta[name])return;currentView=name;document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-'+name).classList.add('active');document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));const m=viewMeta[name];$('eyebrow').textContent=m[0];$('pageTitle').textContent=m[1];$('pageSub').textContent=m[2];$('sidebar').classList.remove('open');if(name==='bank')renderBank();if(name==='tracker')renderTracker();if(name==='analytics'){renderTopicBars();renderStatusAnalytics();renderReviewDue()}window.scrollTo({top:0,behavior:'smooth'});}
+function setStatus(id,status){const q=QUESTIONS.find(x=>x.id===id);if(!q)return;const pr=p(q),old=pr.status;pr.status=status;if(status==='Completed'){pr.lastPracticed=localDate(new Date());if(!pr.attempts)pr.attempts=1;}if(status==='Review'&&!pr.nextReview){const d=new Date();d.setDate(d.getDate()+1);pr.nextReview=localDate(d);}saveState();renderAll();if(old!==status)showToast(`${id}: ${status}`);}
+function toggleComplete(id){const pr=state.progress[id]||freshProgress();setStatus(id,pr.status==='Completed'?'In Progress':'Completed');}
+function openDetails(id){const d=$('details-'+id);if(d)d.classList.toggle('hidden');}
+function openQuestion(id){goView('bank');searchTerm=id;$('globalSearch').value=id;page=1;renderBank();setTimeout(()=>{const card=$('card-'+id);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});const de=$('details-'+id);de?.classList.remove('hidden');card.style.borderColor='var(--accent2)';setTimeout(()=>card.style.borderColor='',1800)}},60)}
+function goBankFiltered(company='',priority=''){goView('bank');$('filterCompany').value=company;$('filterPriority').value=priority;searchTerm='';$('globalSearch').value='';page=1;renderBank()}
+function exportState(){const out={app:'Placement DSA Command Center',version:1,exportedAt:new Date().toISOString(),questionBankCount:QUESTIONS.length,state};const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`placement-dsa-progress-${localDate(new Date())}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);showToast('Progress backup exported');}
+function importStateFile(file){const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);const incoming=parsed.state||parsed;if(!incoming.progress||!Array.isArray(incoming.logs))throw new Error('This file does not look like a tracker backup.');if(!confirm('Import this backup and replace the progress currently saved in this browser?'))return;state={progress:incoming.progress,logs:incoming.logs,updatedAt:incoming.updatedAt||new Date().toISOString()};QUESTIONS.forEach(q=>{if(!state.progress[q.id])state.progress[q.id]=freshProgress()});saveState();renderAll();showToast('Backup imported');}catch(e){alert('Could not import this file: '+e.message)}};reader.readAsText(file)}
+function logSession(qid){goView('studylog');$('logQuestion').value=qid;$('logDate').value=localDate(new Date());$('logDuration').focus();}
+function logSubmit(e){e.preventDefault();const qid=$('logQuestion').value, duration=parseInt($('logDuration').value,10);if(!qid||!duration||duration<1){showToast('Choose a question and valid duration');return}const outcome=$('logOutcome').value;const l={id:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),qid,date:$('logDate').value,duration,outcome,notes:$('logNotes').value.trim(),createdAt:new Date().toISOString()};state.logs.push(l);const pr=state.progress[qid]||freshProgress();pr.attempts=(+pr.attempts||0)+1;pr.lastPracticed=l.date;if(outcome==='Solved independently'){pr.status='Completed';pr.solvedSolo=true;pr.confidence=Math.max(+pr.confidence||0,4);if(!pr.nextReview){const d=new Date(l.date+'T12:00:00');d.setDate(d.getDate()+7);pr.nextReview=localDate(d)}}else if(outcome==='Need revision'||outcome==='Could not solve'){pr.status='Review';pr.solvedSolo=false;if(!pr.nextReview){const d=new Date(l.date+'T12:00:00');d.setDate(d.getDate()+1);pr.nextReview=localDate(d)}}else if(pr.status==='Not Started')pr.status='In Progress';saveState();renderAll();$('logNotes').value='';showToast('Study session saved');}
+function saveDetails(id){const pr=p(QUESTIONS.find(q=>q.id===id));pr.notes=$('note-'+id)?.value||'';pr.confidence=+$('confidence-'+id)?.value||0;pr.nextReview=$('review-'+id)?.value||'';pr.attempts=Math.max(0,+$('attempts-'+id)?.value||0);pr.solvedSolo=!!document.querySelector(`[data-solo="${id}"]`)?.checked;if(pr.solvedSolo&&pr.status!=='Completed')pr.status='Completed';saveState();renderAll();showToast('Question details saved');}
+function focusNext(){const q=QUESTIONS.filter(q=>p(q).status!=='Completed'&&q.priority==='P1').sort((a,b)=>(evidenceKind(a)==='recent'?0:1)-(evidenceKind(b)==='recent'?0:1)||a.id.localeCompare(b.id))[0]||QUESTIONS.find(q=>p(q).status!=='Completed');if(q){if(p(q).status==='Not Started')p(q).status='In Progress';saveState();renderAll();openQuestion(q.id)}else showToast('All questions completed — check your review queue')}
+// Event delegation
+$('sidebar').addEventListener('click',e=>{const btn=e.target.closest('[data-view]');if(btn)goView(btn.dataset.view)});
+document.addEventListener('click',e=>{const target=e.target.closest('button');if(!target)return;const d=target.dataset;if(d.goto){goView(d.goto);if(d.filterPriority)goBankFiltered('',d.filterPriority)}if(d.complete)toggleComplete(d.complete);if(d.details)openDetails(d.details);if(d.solution){const el=$("solution-"+d.solution);if(el)el.classList.toggle("hidden");}if(d.copyAlt){const q=QUESTIONS.find(x=>x.id===d.copyAlt);const arr=q&&javaSolutionsFor(q);if(q){const code=arr&&arr[+d.altIndex]?arr[+d.altIndex].code:javaSolutionFor(q).code;navigator.clipboard?.writeText(code).then(()=>showToast("Java version copied")).catch(()=>showToast("Clipboard unavailable"));}}if(d.openq)openQuestion(d.openq);if(d.logq)logSession(d.logq);if(d.saveDetails)saveDetails(d.saveDetails);if(d.companyBank)goBankFiltered(d.companyBank,'');if(d.deletelog){if(confirm('Delete this study session?')){state.logs=state.logs.filter(l=>l.id!==d.deletelog);saveState();renderAll();showToast('Session deleted')}}});
+$('globalSearch').addEventListener('input',e=>{searchTerm=e.target.value;page=1;if(currentView!=='bank')goView('bank');renderBank()});['filterCompany','filterTopic','filterRound','filterPriority','filterStatus','filterEvidence','sortOrder'].forEach(id=>$(id).addEventListener('change',()=>{page=1;renderBank()}));$('clearFiltersBtn').addEventListener('click',()=>{['filterCompany','filterTopic','filterRound','filterPriority','filterStatus','filterEvidence'].forEach(id=>$(id).value='');$('sortOrder').value='priority';$('globalSearch').value='';searchTerm='';page=1;renderBank()});$('startFocusBtn').addEventListener('click',()=>{goView('bank');focusNext()});$('nextQuestionBtn').addEventListener('click',focusNext);$('logForm').addEventListener('submit',logSubmit);$('exportBtn').addEventListener('click',exportState);$('exportLogsBtn').addEventListener('click',exportState);$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',e=>{if(e.target.files[0])importStateFile(e.target.files[0]);e.target.value=''});$('resetBtn').addEventListener('click',()=>{if(confirm('Reset all statuses, question notes and study sessions? Export a backup first if you want to keep them.')){state={progress:{},logs:[],updatedAt:null};QUESTIONS.forEach(q=>state.progress[q.id]=freshProgress());saveState();renderAll();showToast('Progress reset')}});$('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.statusSelect){setStatus(el.dataset.statusSelect,el.value)}else if(el.dataset.confidence||el.dataset.review||el.dataset.attempts||el.dataset.solo){const id=el.dataset.confidence||el.dataset.review||el.dataset.attempts||el.dataset.solo;const pr=p(QUESTIONS.find(q=>q.id===id));if(el.dataset.confidence)pr.confidence=+el.value;if(el.dataset.review)pr.nextReview=el.value;if(el.dataset.attempts)pr.attempts=Math.max(0,+el.value||0);if(el.dataset.solo){pr.solvedSolo=el.checked;if(el.checked)pr.status='Completed'}saveState();if(el.dataset.solo)renderAll();}});
+document.addEventListener('blur',e=>{const el=e.target;if(el.dataset.note){const id=el.dataset.note;p(QUESTIONS.find(q=>q.id===id)).notes=el.value;saveState()}},true);
+loadState();fillFilters();fillTrackerFilters();['trackerSearch','trackerCompany','trackerTopic','trackerStatus'].forEach(id=>$(id).addEventListener(id==='trackerSearch'?'input':'change',renderTracker));$('logDate').value=localDate(new Date());renderAll();
+</script>
+</body></html>
