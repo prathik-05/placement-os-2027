@@ -147,6 +147,47 @@ const expected = 342;
     assert.ok(await page.locator('#statDone').innerText(), 'import backup');
     fs.unlinkSync(backup);
 
+    // Practice links must navigate away from Placement OS to the selected platform.
+    await page.locator('[data-view="bank"]').first().click();
+    await page.locator('#globalSearch').fill('Q161');
+    const q161 = page.locator('#card-Q161');
+    await q161.waitFor({ state: 'visible' });
+    const practiceLinks = q161.locator('.practice-links a[data-practice-link]');
+    const practiceTargets = await practiceLinks.evaluateAll(links => links.map(link => ({
+      href: link.href,
+      target: link.target
+    })));
+    assert.equal(practiceTargets.length, 3, 'direct problem + LeetCode and GFG searches');
+    assert.ok(practiceTargets.every(link => link.target === '_self'), 'practice links use current-tab navigation');
+    assert.match(practiceTargets[0].href, /^https:\/\/leetcode\.com\/problems\/kth-largest-element-in-an-array\//);
+    assert.match(practiceTargets[1].href, /^https:\/\/leetcode\.com\/problemset\/\?search=/);
+    assert.match(practiceTargets[2].href, /^https:\/\/www\.geeksforgeeks\.org\/\?s=/);
+    assert.ok(!decodeURIComponent(practiceTargets[1].href).includes(q161.locator('.question-desc').toString()), 'search link remains topic-based');
+
+    await page.route('https://leetcode.com/**', route => route.fulfill({
+      status: 200, contentType: 'text/html', body: '<title>LeetCode destination test</title>'
+    }));
+    await Promise.all([
+      page.waitForURL(url => url.hostname === 'leetcode.com', { timeout: 15000 }),
+      practiceLinks.nth(0).click()
+    ]);
+    assert.match(page.url(), /^https:\/\/leetcode\.com\/problems\//, 'LeetCode link navigates away from the app');
+
+    await page.goto(base, { waitUntil: 'networkidle' });
+    await page.locator('[data-view="bank"]').first().click();
+    await page.locator('#globalSearch').fill('Q161');
+    const gfgLink = page.locator('#card-Q161 .practice-links a[data-practice-link]').nth(2);
+    await gfgLink.waitFor({ state: 'visible' });
+    await page.route('https://www.geeksforgeeks.org/**', route => route.fulfill({
+      status: 200, contentType: 'text/html', body: '<title>GeeksforGeeks destination test</title>'
+    }));
+    await Promise.all([
+      page.waitForURL(url => url.hostname === 'www.geeksforgeeks.org', { timeout: 15000 }),
+      gfgLink.click()
+    ]);
+    assert.match(page.url(), /^https:\/\/www\.geeksforgeeks\.org\//, 'GFG link navigates away from the app');
+
+    await page.goto(base, { waitUntil: 'networkidle' });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('#menuBtn').click();
     assert.equal(await page.locator('#sidebar').evaluate(e => e.classList.contains('open')), true);
