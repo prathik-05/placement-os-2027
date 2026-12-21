@@ -270,19 +270,45 @@ function barRows(containerId, groups, opts={}){const el=$(containerId);if(!el)re
 function renderTopicBars(){const groups=unique('topicGroup').map(name=>{const xs=QUESTIONS.filter(q=>q.topicGroup===name);return{name,total:xs.length,done:xs.filter(q=>p(q).status==='Completed').length}}).sort((a,b)=>pct(b.done,b.total)-pct(a.done,a.total)||b.total-a.total);barRows('topicBars',groups.slice(0,8));barRows('topicAnalytics',groups);}
 function renderCompanyBars(){const companies=unique('company').filter(n=>n!=='Cross-company practice');const groups=companies.map(name=>{const xs=QUESTIONS.filter(q=>q.company===name);return{name,total:xs.length,done:xs.filter(q=>p(q).status==='Completed').length}}).sort((a,b)=>b.total-a.total);barRows('companyBars',groups);}
 function renderStatusAnalytics(){const c=counts();barRows('statusAnalytics',STATUS.map(name=>({name,total:QUESTIONS.length,done:c[name]})));const evidence=[{name:'Candidate-reported',key:'recent'},{name:'Partial / verify',key:'weak'},{name:'Practice only',key:'practice'}].map(e=>{const xs=QUESTIONS.filter(q=>evidenceKind(q)===e.key);return{name:e.name,total:xs.length,done:xs.filter(q=>p(q).status==='Completed').length}});barRows('evidenceAnalytics',evidence);const pri=['P1','P2','P3'].map(name=>{const xs=QUESTIONS.filter(q=>q.priority===name);return{name,total:xs.length,done:xs.filter(q=>p(q).status==='Completed').length}});barRows('priorityAnalytics',pri);}
-function renderQueue(){let xs=QUESTIONS.filter(q=>q.priority==='P1'&&p(q).status!=='Completed').sort((a,b)=>{const rank=q=>evidenceKind(q)==='recent'?1:evidenceKind(q)==='weak'?2:3;return rank(a)-rank(b)||a.id.localeCompare(b.id)}).slice(0,5);if(!xs.length)xs=QUESTIONS.filter(q=>p(q).status!=='Completed').slice(0,5);$('priorityQueue').innerHTML=xs.length?xs.map(q=>`<div class="queue-item"><div class="qindex">${q.id}</div><div><div class="qtitle">${escapeHtml(q.pattern||q.question)}</div><div class="qmeta"><span class="tiny">${escapeHtml(q.company)}</span><span class="tiny">${escapeHtml(q.topicGroup)}</span>${priorityPill(q.priority)}</div></div><div class="qactions"><a class="btn small practice-primary" href="${escapeHtml(q.practiceUrl||q.webSearchUrl)}" target="_blank" rel="noopener noreferrer">↗ Practice</a><button class="btn small" data-openq="${q.id}">Open</button><button class="btn small primary" data-complete="${q.id}">✓ Done</button></div></div>`).join(''):'<div class="empty"><b>You completed every question.</b>Go back through questions marked for review.</div>';}
+function renderQueue(){let xs=QUESTIONS.filter(q=>q.priority==='P1'&&p(q).status!=='Completed').sort((a,b)=>{const rank=q=>evidenceKind(q)==='recent'?1:evidenceKind(q)==='weak'?2:3;return rank(a)-rank(b)||a.id.localeCompare(b.id)}).slice(0,5);if(!xs.length)xs=QUESTIONS.filter(q=>p(q).status!=='Completed').slice(0,5);$('priorityQueue').innerHTML=xs.length?xs.map(q=>`<div class="queue-item"><div class="qindex">${q.id}</div><div><div class="qtitle">${escapeHtml(q.pattern||q.question)}</div><div class="qmeta"><span class="tiny">${escapeHtml(q.company)}</span><span class="tiny">${escapeHtml(q.topicGroup)}</span>${priorityPill(q.priority)}</div></div><div class="qactions"><a class="btn small practice-primary" href="${escapeHtml(primaryPractice(q).url)}" target="_self" data-practice-link rel="noopener noreferrer">↗ Practice</a><button class="btn small" data-openq="${q.id}">Open</button><button class="btn small primary" data-complete="${q.id}">✓ Done</button></div></div>`).join(''):'<div class="empty"><b>You completed every question.</b>Go back through questions marked for review.</div>';}
 function renderWeek(){const today=new Date();const list=[];for(let i=6;i>=0;i--){const d=new Date(today);d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const iso=localDate(d);const n=state.logs.filter(l=>l.date===iso).reduce((s,l)=>s+(+l.duration||0),0);list.push({date:iso,day:d.toLocaleDateString(undefined,{weekday:'short'}),minutes:n})}const max=Math.max(45,...list.map(x=>x.minutes));$('weekBars').innerHTML=list.map(x=>`<div class="day-col"><span class="day-val">${x.minutes?x.minutes+'m':'—'}</span><div class="day-bar" style="height:${Math.max(3,x.minutes/max*78)}%" title="${x.minutes} minutes"></div><span class="day-label">${x.day}</span></div>`).join('')}
 function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
+function practiceSearchQuery(q){
+ const source=q.pattern||q.topicGroup||q.question||'coding problem';
+ return String(source).replace(/[+\\/]/g,' ').replace(/\\s+/g,' ').trim();
+}
+function practiceSearchUrl(q,platform){
+ const query=encodeURIComponent(practiceSearchQuery(q));
+ return platform==='gfg'? `https://www.geeksforgeeks.org/?s=${query}` : `https://leetcode.com/problemset/?search=${query}`;
+}
+function hasDirectPracticeUrl(q){
+ const href=String(q.practiceUrl||'');
+ if(!/^https:\\/\\//i.test(href))return false;
+ if(q.practiceType==='direct' && q.practicePlatform!=='Search')return true;
+ try{
+  const url=new URL(href);
+  return (/(^|\\.)leetcode\\.com$/i.test(url.hostname)&&/^\\/problems\\//i.test(url.pathname))
+   || (/(^|\\.)geeksforgeeks\\.org$/i.test(url.hostname)&&/^\\/problems\\//i.test(url.pathname));
+ }catch{return false}
+}
+function primaryPractice(q){
+ return hasDirectPracticeUrl(q)
+  ? {url:q.practiceUrl,label:q.practiceLabel||'Open practice problem'}
+  : {url:practiceSearchUrl(q,'leetcode'),label:'LeetCode search ↗'};
+}
+function practiceLink(url,label,primary=false){
+ return `<a class="${primary?'btn small practice-primary':'practice-alt'}" data-practice-link href="${escapeHtml(url)}" target="_self" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+}
 function practiceLinksHtml(q){
- const main=`<a class="btn small practice-primary" href="${escapeHtml(q.practiceUrl||q.webSearchUrl)}" target="_blank" rel="noopener noreferrer">↗ ${escapeHtml(q.practiceLabel||'Find practice')}</a>`;
- let extras='';
- if(q.practiceType==='direct' && q.practicePlatform==='LeetCode') extras=`<a class="practice-alt" href="${escapeHtml(q.gfgSearchUrl)}" target="_blank" rel="noopener noreferrer">GeeksforGeeks alternative ↗</a>`;
- else if(q.practiceType==='direct' && q.practicePlatform==='HackerRank') extras=`<a class="practice-alt" href="${escapeHtml(q.leetcodeSearchUrl)}" target="_blank" rel="noopener noreferrer">LeetCode search ↗</a><a class="practice-alt" href="${escapeHtml(q.gfgSearchUrl)}" target="_blank" rel="noopener noreferrer">GFG search ↗</a>`;
- else if(q.practiceType==='direct' && q.practicePlatform==='MDN') extras=`<a class="practice-alt" href="${escapeHtml(q.gfgSearchUrl)}" target="_blank" rel="noopener noreferrer">Interview examples ↗</a>`;
- else if(q.practiceType==='search' && ['Core CS / Technical','SQL / DBMS','Other / Mixed'].includes(q.topicGroup)) extras=`<a class="practice-alt" href="${escapeHtml(q.gfgSearchUrl)}" target="_blank" rel="noopener noreferrer">GeeksforGeeks resources ↗</a><a class="practice-alt" href="${escapeHtml('https://www.google.com/search?q='+encodeURIComponent(q.pattern+' '+q.question+' interview practice'))}" target="_blank" rel="noopener noreferrer">Web resources ↗</a>`;
- else extras=`<a class="practice-alt" href="${escapeHtml(q.leetcodeSearchUrl)}" target="_blank" rel="noopener noreferrer">LeetCode search ↗</a><a class="practice-alt" href="${escapeHtml(q.gfgSearchUrl)}" target="_blank" rel="noopener noreferrer">GFG search ↗</a>`;
+ const main=primaryPractice(q);
+ const leetcode=practiceSearchUrl(q,'leetcode');
+ const gfg=practiceSearchUrl(q,'gfg');
+ const extras=[
+  ...(main.url===leetcode?[]:[practiceLink(leetcode,'LeetCode search ↗')]),
+  practiceLink(gfg,'GeeksforGeeks search ↗')
+ ].join('');
  const note=q.practiceNote?`<div class="practice-note">${escapeHtml(q.practiceNote)}</div>`:'';
- return `<div class="practice-links"><span class="practice-label">PRACTICE</span>${main}${extras}${note}</div>`;
+ return `<div class="practice-links"><span class="practice-label">PRACTICE</span>${practiceLink(main.url,main.label,true)}${extras}${note}</div>`;
 }
 function renderBank(){
  const arr=getFiltered();
