@@ -162,7 +162,7 @@ const expected = 342;
     assert.match(practiceTargets[0].href, /^https:\/\/leetcode\.com\/problems\/kth-largest-element-in-an-array\//);
     assert.match(practiceTargets[1].href, /^https:\/\/leetcode\.com\/problemset\/\?search=/);
     assert.match(practiceTargets[2].href, /^https:\/\/www\.geeksforgeeks\.org\/\?s=/);
-    assert.ok(!decodeURIComponent(practiceTargets[1].href).includes(q161.locator('.question-desc').toString()), 'search link remains topic-based');
+    assert.equal(new URL(practiceTargets[1].href).searchParams.get('search'), 'Heap Quickselect kth largest', 'LeetCode query uses the short topic label');
 
     await page.route('https://leetcode.com/**', route => route.fulfill({
       status: 200, contentType: 'text/html', body: '<title>LeetCode destination test</title>'
