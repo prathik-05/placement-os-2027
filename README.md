@@ -14,6 +14,19 @@ Open `index.html` in a current desktop or mobile browser. The app is static and 
 - Source tracker retains the original 184 source records and distinguishes covered, added, related and incomplete records.
 - Candidate-reported prompts, partial recollections and PrepInsta practice material are labelled separately. They are not guarantees of repetition.
 
+### Subject order
+
+1. **Coding & DSA** — arrays, strings, linked lists, trees, graphs, sorting, heaps, greedy, dynamic programming, bit manipulation and maths.
+2. **DBMS & SQL** — queries, joins, window functions, normalization and transactions.
+3. **Core CS & Technical** — operating systems, OOP, networking, system design and technical interview fundamentals.
+4. **Aptitude & Puzzles** — reasoning, puzzles and mixed interview exercises.
+
+The question bank opens with these sections in a fixed order. Use the subject chips or the subject filter to focus on one section. Within Coding & DSA, topics follow a consistent learning sequence.
+
+### Question-first answer layout
+
+Each card presents the full problem statement first. The **Algorithm & solution** control then reveals a consistent sequence: (1) understand the problem and constraints, (2) algorithm / approach, (3) Java or SQL code, and (4) time/space complexity and notes. Incomplete source reports remain flagged instead of receiving invented solutions.
+
 ## User data
 
 Progress, notes and study logs are saved in this browser's local storage. Use Export backup regularly and Import backup to restore progress on another browser/device.
