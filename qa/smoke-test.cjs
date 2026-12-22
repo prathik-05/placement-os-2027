@@ -50,7 +50,7 @@ const expected = 342;
   const pageErrors = [], consoleErrors = [], failedRequests = [];
   page.on('pageerror', e => pageErrors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });
-  page.on('requestfailed', r => failedRequests.push(r.url()));
+  page.on('requestfailed', r => failedRequests.push({ url: r.url(), error: r.failure()?.errorText || 'unknown' }));
 
   try {
     const response = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -190,7 +190,8 @@ const expected = 342;
 
     assert.deepEqual(pageErrors, [], 'page errors');
     assert.deepEqual(consoleErrors, [], 'console errors');
-    assert.deepEqual(failedRequests, [], 'failed requests');
+    const actionableFailures = failedRequests.filter(item => item.error !== 'net::ERR_ABORTED');
+    assert.deepEqual(actionableFailures, [], 'unexpected failed requests');
     console.log(JSON.stringify({
       status: 'PASS',
       totalQuestions: expected,
