@@ -355,15 +355,19 @@ function roundCategory(q){
  return 'Round Not Specified · Verify Source';
 }
 const ROUND_SECTIONS=[
- 'Online Assessment','Paper-Based Coding Round','Coding Assessment',
- 'Technical Interview · DSA / Coding','Technical Interview · Core CS / SQL / DBMS','Technical / Coding Assessment',
+ 'Online Assessment','Paper-Based Coding Round','Technical / Coding Assessment',
+ 'Technical Interview · DSA / Coding','Technical Interview · Core CS / SQL / DBMS',
  'Practice Bank · Not a confirmed interview round','Round Not Specified · Verify Source'
 ];
-function sectionRank(q){return BANK_SECTIONS.findIndex(s=>s.name===questionSection(q));}
+function sectionRank(q){return BANK_SECTIONS.findIndex(section=>section.name===questionSection(q));}
 function roundRank(q){return ROUND_SECTIONS.indexOf(roundCategory(q));}
-function roundSubjectLabel(q){const s=questionSection(q);return s==='Coding & DSA'?topicGroupLabel(q):s;}
-window.__PLACEMENT_QA__={questionCount:QUESTIONS.length,externalRecentCount:EXTERNAL_RECENT_QUESTIONS.length,sectionCounts:Object.fromEntries(BANK_SECTIONS.map(section=>[section.name,QUESTIONS.filter(q=>questionSection(q)===section.name).length])),roundCounts:Object.fromEntries(ROUND_SECTIONS.map(round=>[round,QUESTIONS.filter(q=>roundCategory(q)===round).length]))};
-return BANK_SECTIONS.findIndex(s=>s.name===questionSection(q));}
+function roundSubjectLabel(q){const section=questionSection(q);return section==='Coding & DSA'?topicGroupLabel(q):section;}
+window.__PLACEMENT_QA__={
+ questionCount:QUESTIONS.length,
+ externalRecentCount:EXTERNAL_RECENT_QUESTIONS.length,
+ sectionCounts:Object.fromEntries(BANK_SECTIONS.map(section=>[section.name,QUESTIONS.filter(q=>questionSection(q)===section.name).length])),
+ roundCounts:Object.fromEntries(ROUND_SECTIONS.map(round=>[round,QUESTIONS.filter(q=>roundCategory(q)===round).length]))
+};
 function topicRank(q){
  const t=((q.topicGroup||'')+' '+(q.pattern||'')).toLowerCase();
  if(/array|prefix|suffix|two pointer/.test(t)) return 1;
