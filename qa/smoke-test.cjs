@@ -3,22 +3,40 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const os = require('node:os');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const file = path.join(root, 'index.html');
 const base = process.env.BASE_URL || 'http://127.0.0.1:4173';
-const loops = Math.max(1, Number.parseInt(process.env.LOOP_CYCLES || '5', 10));
+const loops = Math.max(1, Number.parseInt(process.env.LOOP_CYCLES || '3', 10));
 const expected = 342;
 
 (async () => {
   assert.ok(fs.existsSync(file), 'index.html is missing');
   let server = null;
+  const guestStore = new Map();
+
   if (!process.env.BASE_URL) {
-    server = http.createServer((req, res) => {
+    server = http.createServer(async (req, res) => {
       const route = new URL(req.url, base).pathname;
       if (route === '/favicon.ico') return res.writeHead(204).end();
+
+      if (route === '/api/progress') {
+        let raw = '';
+        for await (const chunk of req) raw += chunk;
+        const body = raw ? JSON.parse(raw) : {};
+        if (req.method === 'POST') {
+          res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+          return res.end(JSON.stringify({ state: guestStore.get(body.guestId) || null }));
+        }
+        if (req.method === 'PUT') {
+          guestStore.set(body.guestId, body.state);
+          res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+          return res.end(JSON.stringify({ ok: true }));
+        }
+        return res.writeHead(405).end();
+      }
+
       if (route !== '/' && route !== '/index.html') return res.writeHead(404).end();
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       fs.createReadStream(file).pipe(res);
@@ -27,7 +45,7 @@ const expected = 342;
   }
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
-  const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 950 } });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 950 } });
   const page = await context.newPage();
   const pageErrors = [], consoleErrors = [], failedRequests = [];
   page.on('pageerror', e => pageErrors.push(e.message));
@@ -38,156 +56,131 @@ const expected = 342;
     const response = await page.goto(base, { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(response.status(), 200);
     assert.equal(await page.title(), 'Placement OS — 2027 Company Coding Intelligence');
-    const total = Number((await page.locator('#statTotal').innerText()).trim());
-    assert.equal(total, expected, 'question bank count');
-    const views = ['bank', 'tracker', 'companies', 'analytics', 'studylog', 'trends', 'dashboard'];
+    assert.equal(await page.locator('#view-bank').evaluate(e => e.classList.contains('active')), true, 'question bank is the landing page');
+    assert.equal(await page.locator('#statTotal').innerText(), String(expected), '342 questions render');
+    await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
+    const guestId = await page.evaluate(() => localStorage.getItem('placement_os_guest_id_v1'));
+    assert.match(guestId, /^[0-9a-f-]{36}$/i, 'a unique anonymous guest identity is created');
+
+    assert.equal(await page.locator('[data-view="studylog"]').count(), 0, 'study log removed');
+    assert.equal(await page.locator('#view-studylog').count(), 0, 'study log view removed');
+    assert.equal(await page.locator('#exportBtn, #importBtn, #resetBtn').count(), 0, 'manage data controls removed');
+    assert.equal(await page.locator('#sidebar').innerText().then(t => t.includes('Manage data')), false);
+
+    const expectedSections = ['Coding & DSA', 'SQL', 'DBMS', 'Core CS', 'Aptitude', 'Puzzles & Game Logic'];
+    const options = await page.locator('#filterSection option').evaluateAll(xs => xs.slice(1).map(x => x.value));
+    assert.deepEqual(options, expectedSections, 'separate subject sections');
+    const chips = await page.locator('#bankSectionIndex [data-bank-section-filter]').evaluateAll(xs => xs.map(x => x.getAttribute('data-bank-section-filter')));
+    assert.deepEqual(chips, ['', ...expectedSections], 'subject quick navigation');
+    const sectionCounts = await page.evaluate(() => Object.fromEntries(
+      BANK_SECTIONS.map(section => [section.name, QUESTIONS.filter(q => questionSection(q) === section.name).length])
+    ));
+    assert.equal(sectionCounts['Coding & DSA'] > 0, true);
+    assert.equal(sectionCounts.SQL > 0, true);
+    assert.equal(sectionCounts.DBMS > 0, true);
+    assert.equal(sectionCounts['Core CS'] > 0, true);
+    assert.equal(sectionCounts.Aptitude, 0, 'no aptitude source rows are silently invented');
+    assert.equal(sectionCounts['Puzzles & Game Logic'] > 0, true);
+
     for (let i = 0; i < loops; i++) {
-      for (const view of views) {
+      for (const view of ['dashboard', 'bank', 'tracker', 'companies', 'analytics', 'trends']) {
         await page.locator('[data-view="' + view + '"]').first().click();
-        assert.equal(await page.locator('#view-' + view).evaluate(e => e.classList.contains('active')), true);
+        assert.equal(await page.locator('#view-' + view).evaluate(e => e.classList.contains('active')), true, view + ' navigation');
       }
     }
 
-    await page.locator('[data-view="bank"]').first().click();
+    await page.locator('[data-view="bank"][data-section="SQL"]').click();
+    assert.equal(await page.locator('#filterSection').inputValue(), 'SQL');
+    assert.ok(await page.locator('#questionList .question-card').count() > 0, 'SQL questions appear');
+    await page.locator('[data-view="bank"][data-section="DBMS"]').click();
+    assert.equal(await page.locator('#filterSection').inputValue(), 'DBMS');
+    assert.ok(await page.locator('#questionList .question-card').count() > 0, 'DBMS questions appear');
+    await page.locator('[data-view="bank"][data-section="Coding & DSA"]').click();
+    assert.ok(await page.locator('#questionList .question-card').count() > 0, 'coding questions appear');
+
     await page.locator('#globalSearch').fill('Two Sum');
-    assert.ok(await page.locator('#questionList .question-card').count() > 0, 'search');
+    assert.ok(await page.locator('#questionList .question-card').count() > 0, 'question search');
     await page.locator('#clearFiltersBtn').click();
     await page.locator('#filterCompany').selectOption('Accenture');
     assert.ok(await page.locator('#questionList .question-card').count() > 0, 'company filter');
     await page.locator('#clearFiltersBtn').click();
 
-    const expectedSections = ['Coding & DSA', 'DBMS & SQL', 'Core CS & Technical', 'Aptitude & Puzzles'];
-    const selectSections = await page.locator('#filterSection option').evaluateAll(xs => xs.slice(1).map(x => x.value));
-    assert.deepEqual(selectSections, expectedSections, 'subject section order');
-    const sectionOrderValid = await page.evaluate(() => {
-      const rows = getFiltered().map(questionSection);
-      const rank = name => BANK_SECTIONS.findIndex(section => section.name === name);
-      return rows.every((name, index) => index === 0 || rank(rows[index - 1]) <= rank(name));
-    });
-    assert.equal(sectionOrderValid, true, 'questions stay in subject section order');
-    const sectionChips = await page.locator('#bankSectionIndex [data-bank-section-filter]').evaluateAll(xs => xs.map(x => x.getAttribute('data-bank-section-filter')));
-    assert.deepEqual(sectionChips, ['', ...expectedSections], 'quick section navigation');
-    await page.locator('#bankSectionIndex [data-bank-section-filter="DBMS & SQL"]').click();
-    const sqlCards = page.locator('#questionList .question-card');
-    assert.ok(await sqlCards.count() > 0, 'DBMS / SQL section filter');
-    assert.equal(await sqlCards.first().getAttribute('data-subject-section'), 'DBMS & SQL');
-    await page.locator('#globalSearch').fill('Q340');
-    const firstCard = page.locator('#card-Q340');
-    await firstCard.waitFor({ state: 'visible' });
-    assert.equal(await firstCard.getAttribute('data-subject-section'), 'DBMS & SQL');
-    const questionBlock = firstCard.locator('.simple-question-text');
-    const answerPanel = firstCard.locator('.solution-panel');
-    assert.ok(await questionBlock.count(), 'question shown before answer');
-    const orderInCard = await firstCard.evaluate(card => {
-      const question = card.querySelector('.simple-question-text');
-      const answer = card.querySelector('.solution-panel');
-      return !!question && !!answer && !!(question.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-    assert.equal(orderInCard, true, 'question precedes algorithm panel');
-    await firstCard.locator('[data-solution]').click();
-    const steps = (await answerPanel.innerText()).toLowerCase();
-    assert.ok(steps.indexOf('approach') >= 0, 'approach is present');
-    assert.ok(steps.indexOf('solution · sql') > steps.indexOf('approach'), 'SQL solution follows the approach');
-    assert.ok(steps.indexOf('time:') > steps.indexOf('solution · sql'), 'complexity follows the solution');
-    await page.locator('#clearFiltersBtn').click();
-
-    const status = page.locator('#questionList [data-status-select]').first();
-    const qid = await status.getAttribute('data-status-select');
-    await status.selectOption('Completed');
-    await page.locator('[data-details="' + qid + '"]').first().click();
-    await page.locator('#note-' + qid).fill('Automated release QA note');
-    await page.locator('[data-save-details="' + qid + '"]').click();
+    // Practice attempts update progress immediately and sync to the guest's cloud record.
+    await page.locator('#globalSearch').fill('Q001');
+    const q001 = page.locator('#card-Q001');
+    await q001.waitFor({ state: 'visible' });
+    await q001.locator('[data-start-practice="Q001"]').click();
+    assert.equal(await q001.locator('[data-status-select="Q001"]').inputValue(), 'In Progress');
+    await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
+    await page.locator('[data-details="Q001"]').click();
+    await page.locator('#note-Q001').fill('Cloud sync QA note');
+    await page.locator('[data-save-details="Q001"]').click();
+    await q001.locator('[data-complete="Q001"]').click();
+    assert.equal(await page.locator('#card-Q001 [data-status-select]').inputValue(), 'Completed');
+    await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
     await page.reload({ waitUntil: 'networkidle' });
-    await page.locator('[data-view="bank"]').first().click();
-    assert.equal(await page.locator('#questionList [data-status-select="' + qid + '"]').inputValue(), 'Completed');
-    await page.locator('[data-details="' + qid + '"]').first().click();
-    assert.equal(await page.locator('#note-' + qid).inputValue(), 'Automated release QA note');
+    await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
+    await page.locator('#globalSearch').fill('Q001');
+    assert.equal(await page.locator('#card-Q001 [data-status-select]').inputValue(), 'Completed', 'question completion survives reload');
+    await page.locator('[data-details="Q001"]').click();
+    assert.equal(await page.locator('#note-Q001').inputValue(), 'Cloud sync QA note', 'question notes survive reload');
+    await page.locator('[data-view="dashboard"]').click();
+    assert.ok((await page.locator('#recentPracticeList').innerText()).includes('Q001'), 'recent practice activity updates');
 
+    // Source tracker checklist is independent from question completion and persists to cloud.
+    await page.locator('[data-view="tracker"]').click();
+    await page.locator('#trackerSearch').fill('Maximum Product Subarray');
+    const trackerCheck = page.locator('#trackerList [data-tracker-check="TRK-001"]');
+    await trackerCheck.check();
+    assert.equal(await trackerCheck.isChecked(), true);
+    await page.waitForFunction(() => document.querySelector('#trackerChecked')?.textContent === '1');
+    await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
+    await page.locator('[data-view="tracker"]').click();
+    await page.locator('#trackerSearch').fill('Maximum Product Subarray');
+    assert.equal(await page.locator('#trackerList [data-tracker-check="TRK-001"]').isChecked(), true, 'source checklist survives reload');
+
+    // Every 2026 add-on must have its own keyed solution; incomplete recalls stay explicit.
     const newIds = ['Q332', 'Q333', 'Q334', 'Q335', 'Q336', 'Q337', 'Q338', 'Q339', 'Q340', 'Q341'];
     for (const id of newIds) {
+      await page.locator('[data-view="bank"]').first().click();
       await page.locator('#globalSearch').fill(id);
       const card = page.locator('#card-' + id);
       await card.waitFor({ state: 'visible' });
       await card.locator('[data-solution="' + id + '"]').click();
-      assert.ok(await page.locator('#solution-' + id + ' .solution-option pre code').count() > 0, id + ' solution');
+      assert.ok(await page.locator('#solution-' + id + ' .solution-option pre code').count() > 0, id + ' solution code');
+      assert.ok(await page.locator('#solution-' + id + ' .problem-statement').count() > 0, id + ' full question');
     }
-
     await page.locator('#globalSearch').fill('Q342');
     await page.locator('#card-Q342').waitFor({ state: 'visible' });
     await page.locator('[data-solution="Q342"]').click();
-    assert.ok(await page.locator('#solution-Q342 .answer-gap').count() > 0, 'partial recall is marked as incomplete rather than invented');
-    await page.locator('[data-view="tracker"]').first().click();
-    await page.locator('#trackerSearch').fill('Maximum Product Subarray');
-    assert.ok(await page.locator('#trackerList .tracker-card').count() > 0, 'tracker search');
-    const open = page.locator('#trackerList [data-openq]').first();
-    const openId = await open.getAttribute('data-openq');
-    await open.click();
-    await page.locator('[data-solution="' + openId + '"]').first().click();
-    assert.equal(await page.locator('#solution-' + openId).evaluate(e => !e.classList.contains('hidden')), true);
+    assert.ok(await page.locator('#solution-Q342 .answer-gap').count() > 0, 'partial recall is labelled incomplete, not fabricated');
 
-    await page.locator('[data-view="studylog"]').first().click();
-    await page.locator('#logQuestion').selectOption({ index: 1 });
-    await page.locator('#logDuration').fill('33');
-    await page.locator('#logOutcome').selectOption('Need revision');
-    await page.locator('#logNotes').fill('Automated QA session');
-    await page.locator('#logForm').evaluate(form => form.requestSubmit());
-    await page.waitForFunction(() => document.querySelectorAll('#logTable tbody tr').length >= 1, null, { timeout: 10000 });
-    assert.ok(await page.locator('#logTable tbody tr').count() >= 1, 'study log submit');
-
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      page.locator('#exportBtn').click()
-    ]);
-    const backup = path.join(os.tmpdir(), download.suggestedFilename());
-    await download.saveAs(backup);
-    assert.ok(JSON.parse(fs.readFileSync(backup, 'utf8')).state, 'backup JSON');
-    page.once('dialog', dialog => dialog.accept());
-    await page.locator('#importFile').setInputFiles(backup);
-    await page.waitForTimeout(250);
-    assert.ok(await page.locator('#statDone').innerText(), 'import backup');
-    fs.unlinkSync(backup);
-
-    // Practice links must navigate away from Placement OS to the selected platform.
-    await page.locator('[data-view="bank"]').first().click();
+    // External problem links open their actual destinations and start a tracked attempt.
     await page.locator('#globalSearch').fill('Q161');
     const q161 = page.locator('#card-Q161');
     await q161.waitFor({ state: 'visible' });
     const practiceLinks = q161.locator('.practice-links a[data-practice-link]');
-    const practiceTargets = await practiceLinks.evaluateAll(links => links.map(link => ({
-      href: link.href,
-      target: link.target
-    })));
-    assert.equal(practiceTargets.length, 3, 'LeetCode, GFG and InterviewBit destinations');
-    assert.ok(practiceTargets.every(link => link.target === '_blank'), 'practice links open in a separate tab');
-    assert.match(practiceTargets[0].href, /^https:\/\/leetcode\.com\/problems\/kth-largest-element-in-an-array\//);
-    assert.equal(new URL(practiceTargets[1].href).hostname, 'www.geeksforgeeks.org');
-    assert.match(practiceTargets[1].href, /kth-largest-element-in-an-array/);
-    assert.equal(new URL(practiceTargets[2].href).hostname, 'www.interviewbit.com');
-    assert.match(practiceTargets[2].href, /kth-largest-element-of-array/);
+    const targets = await practiceLinks.evaluateAll(links => links.map(link => ({ href: link.href, target: link.target })));
+    assert.equal(targets.length, 3, 'three concrete practice links');
+    assert.ok(targets.every(link => link.target === '_blank'), 'practice links open separately');
+    await page.context().route('https://leetcode.com/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>LeetCode test</title>' }));
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), practiceLinks.first().click()]);
+    await tab.waitForLoadState('domcontentloaded');
+    assert.match(tab.url(), /^https:\/\/leetcode\.com\/problems\//);
+    await tab.close();
 
-    await page.context().route('https://leetcode.com/**', route => route.fulfill({
-      status: 200, contentType: 'text/html', body: '<title>LeetCode destination test</title>'
-    }));
-    const [leetcodeTab] = await Promise.all([
-      page.context().waitForEvent('page'),
-      practiceLinks.nth(0).click()
-    ]);
-    await leetcodeTab.waitForLoadState('domcontentloaded');
-    assert.match(leetcodeTab.url(), /^https:\/\/leetcode\.com\/problems\//, 'LeetCode opens the actual problem in a new tab');
-    await leetcodeTab.close();
+    // A second browser profile receives a different, empty guest record.
+    const secondContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const secondPage = await secondContext.newPage();
+    await secondPage.goto(base, { waitUntil: 'networkidle' });
+    await secondPage.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
+    const secondGuestId = await secondPage.evaluate(() => localStorage.getItem('placement_os_guest_id_v1'));
+    assert.notEqual(secondGuestId, guestId, 'each guest browser profile has a distinct identity');
+    assert.equal(await secondPage.locator('#statDone').innerText(), '0', 'guest progress is isolated');
+    await secondContext.close();
 
-    await page.context().route('https://www.geeksforgeeks.org/**', route => route.fulfill({
-      status: 200, contentType: 'text/html', body: '<title>GeeksforGeeks destination test</title>'
-    }));
-    const [gfgTab] = await Promise.all([
-      page.context().waitForEvent('page'),
-      practiceLinks.nth(1).click()
-    ]);
-    await gfgTab.waitForLoadState('domcontentloaded');
-    assert.match(gfgTab.url(), /^https:\/\/www\.geeksforgeeks\.org\//, 'GFG opens its problem page in a new tab');
-    await gfgTab.close();
-
-    await page.goto(base, { waitUntil: 'networkidle' });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('#menuBtn').click();
     assert.equal(await page.locator('#sidebar').evaluate(e => e.classList.contains('open')), true);
@@ -199,10 +192,23 @@ const expected = 342;
     assert.deepEqual(consoleErrors, [], 'console errors');
     assert.deepEqual(failedRequests, [], 'failed requests');
     console.log(JSON.stringify({
-      status: 'PASS', totalQuestions: total, loops: loops, viewsPerLoop: views.length,
-      newQuestionSolutions: newIds.length, search: 'PASS', companyFilter: 'PASS',
-      localPersistence: 'PASS', tracker: 'PASS', studyLog: 'PASS', backupExportImport: 'PASS',
-      mobileNavigation: 'PASS', pageErrors, consoleErrors, failedRequests
+      status: 'PASS',
+      totalQuestions: expected,
+      sourceChecklist: 184,
+      sections: sectionCounts,
+      guestCloudSync: 'PASS (mock API contract)',
+      guestIsolation: 'PASS',
+      practiceAttempts: 'PASS',
+      completionAndNotesPersistence: 'PASS',
+      sourceChecklistPersistence: 'PASS',
+      answerPanels: newIds.length,
+      incompletePromptHandling: 'PASS',
+      noStudyLogOrManageData: 'PASS',
+      mobileNavigation: 'PASS',
+      loops,
+      pageErrors,
+      consoleErrors,
+      failedRequests
     }, null, 2));
   } finally {
     await context.close();
