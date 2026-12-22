@@ -140,7 +140,7 @@
 .question-row-actions .status-select{width:auto;min-width:130px;max-width:160px}.question-row-actions .row-meta{font-size:10px;color:var(--muted);margin-right:auto}
 .question-row .practice-links{margin:9px 0 0;padding:8px 0 0;border:0;border-top:1px solid rgba(255,255,255,.045);background:transparent}
 .question-row .solution-panel{margin-top:10px}.question-row .details{margin-top:10px}
-.problem-statement{padding:12px 14px;margin:10px 0 14px;border:1px solid var(--line);border-radius:10px;background:rgba(120,140,160,.045)}
+ .problem-context{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}.problem-context span{font-size:11px;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:20px;padding:4px 8px}.problem-extra{margin-top:12px}.problem-extra h4{font-size:12px;margin:0 0 6px}.problem-extra pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px}.problem-statement{padding:12px 14px;margin:10px 0 14px;border:1px solid var(--line);border-radius:10px;background:rgba(120,140,160,.045)}
 .problem-statement p{font-size:13px;line-height:1.7;white-space:pre-wrap;margin:7px 0 0}
 @media(max-width:900px){.question-table-head{display:none}.question-row-grid{grid-template-columns:58px minmax(180px,1.5fr) minmax(140px,1fr) minmax(110px,.8fr);gap:10px}}
 @media(max-width:680px){.question-row{padding:12px}.question-row-grid{grid-template-columns:52px minmax(0,1fr);gap:8px}.row-approach,.row-company{grid-column:2}.row-approach:before{content:"Approach · ";color:var(--muted);font-weight:500}.row-company:before{content:"Company · ";color:var(--muted);font-weight:500}.question-row-actions{align-items:stretch}.question-row-actions .status-select{flex:1;max-width:none}.question-row-actions .row-meta{flex-basis:100%}}
@@ -2369,6 +2369,11 @@ function reconstructedSolutionFor(q){
  }
  return null;
 }
+function optionalProblemBlock(label,value){
+ if(value===undefined||value===null||value==='')return '';
+ const text=Array.isArray(value)?value.map(x=>typeof x==='string'?x:JSON.stringify(x)).join('\\n'):typeof value==='object'?JSON.stringify(value,null,2):String(value);
+ return '<section class="problem-extra"><h4>'+escapeHtml(label)+'</h4><pre>'+escapeHtml(text)+'</pre></section>';
+}
 function solutionPanelHtml(q){
  const solutions=javaSolutionsFor(q)||[];
  const tracker=trackerEntryFor(q);
@@ -2379,7 +2384,7 @@ function solutionPanelHtml(q){
   return '<section class="solution-option"><div class="answer-step">APPROACH</div><h4>'+escapeHtml(z.title||'Recommended approach')+'</h4><p>'+escapeHtml(z.idea||'')+'</p><div class="answer-step">SOLUTION · '+(sql?'SQL':'JAVA')+'</div><pre><code>'+escapeHtml(z.code||'')+'</code></pre><div class="answer-complexity"><b>Time:</b> '+escapeHtml(z.time||'—')+' <span>·</span> <b>Space:</b> '+escapeHtml(z.space||'—')+'</div>'+(z.note?'<p class="solution-note">'+escapeHtml(z.note)+'</p>':'')+'<button class="btn small" data-copy-alt="'+q.id+'" data-alt-index="'+i+'">Copy code</button></section>';
  }).join('');
  const noCode='<div class="answer-gap"><b>'+(incomplete?'Original problem statement is incomplete':'Needs source verification')+'</b><p>'+escapeHtml(incomplete?'The saved report does not include enough rules, inputs or constraints to produce one provably correct implementation. The available approach note is shown above; the full prompt is needed for judge-ready code.':'No reliable code pattern matched this prompt. The answer area keeps the source note rather than inventing a possibly incorrect implementation.')+'</p></div>';
- return '<div class="solution-panel hidden" id="solution-'+q.id+'"><div class="problem-statement"><div class="answer-step">FULL QUESTION</div><p>'+escapeHtml(q.question||'Problem statement not supplied.')+'</p></div><div class="answer-panel-head"><span>APPROACH & SOLUTION</span><span>'+(solutions.length?'Available':'Needs full statement')+'</span></div><p class="answer-understanding"><b>Approach:</b> '+escapeHtml(explain)+'</p>'+(tracker&&tracker.reported?'<p class="solution-note">Report context: '+escapeHtml(tracker.reported)+'</p>':'')+(codeHtml||noCode)+'</div>';
+ return '<div class="solution-panel hidden" id="solution-'+q.id+'"><div class="problem-statement"><div class="answer-step">PROBLEM STATEMENT</div><div class="problem-context"><span>'+escapeHtml(q.company||'Company not specified')+'</span><span>'+escapeHtml(roundCategory(q))+'</span><span>'+escapeHtml(questionSection(q))+'</span></div><p>'+escapeHtml(q.question||'Problem statement not supplied.')+'</p>'+optionalProblemBlock('Examples',q.examples||q.example)+optionalProblemBlock('Constraints',q.constraints)+optionalProblemBlock('Input format',q.inputFormat)+optionalProblemBlock('Output format',q.outputFormat)+'</div>'+(questionIsIncomplete(q)?'<div class="answer-gap"><b>Source statement needs verification</b><p>Do not assume missing constraints, examples or edge cases. Check the original report before treating this as a judge-ready problem.</p></div>':'')+'<div class="answer-panel-head"><span>APPROACH & SOLUTION</span><span>'+(solutions.length?'Available':'Needs full statement')+'</span></div><p class="answer-understanding"><b>Approach:</b> '+escapeHtml(explain)+'</p>'+(tracker&&tracker.reported?'<p class="solution-note">Report context: '+escapeHtml(tracker.reported)+'</p>':'')+(codeHtml||noCode)+'</div>';
 }
 function cardHtml(q){
  const pr=p(q),done=pr.status==='Completed';
