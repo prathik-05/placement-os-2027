@@ -144,32 +144,32 @@
 .problem-statement p{font-size:13px;line-height:1.7;white-space:pre-wrap;margin:7px 0 0}
 @media(max-width:900px){.question-table-head{display:none}.question-row-grid{grid-template-columns:58px minmax(180px,1.5fr) minmax(140px,1fr) minmax(110px,.8fr);gap:10px}}
 @media(max-width:680px){.question-row{padding:12px}.question-row-grid{grid-template-columns:52px minmax(0,1fr);gap:8px}.row-approach,.row-company{grid-column:2}.row-approach:before{content:"Approach · ";color:var(--muted);font-weight:500}.row-company:before{content:"Company · ";color:var(--muted);font-weight:500}.question-row-actions{align-items:stretch}.question-row-actions .status-select{flex:1;max-width:none}.question-row-actions .row-meta{flex-basis:100%}}
+
+/* Topic-first, guest-safe preparation UI */
+.topic-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 4px 8px;margin:18px 0 8px;border-bottom:1px solid var(--line);color:var(--text);font-size:12px;font-weight:800}.topic-group-head:first-child{margin-top:4px}.topic-group-head span{font-size:10px;color:var(--muted);font-weight:600}.source-check{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;white-space:nowrap;cursor:pointer}.source-check input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}.tracker-card.reviewed{border-color:rgba(184,243,107,.35)}.guest-meta{font-size:11px;color:var(--muted);line-height:1.6;margin-top:6px}.guest-sync{font-size:10px;color:var(--accent2);margin-top:3px}.recent-practice{display:grid;gap:9px}.recent-practice-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}.recent-practice-row:last-child{border-bottom:0}.recent-practice-name{font-size:12px;font-weight:700}.recent-practice-meta{font-size:10px;color:var(--muted);margin-top:3px}.nav-btn.section-link{padding-left:22px;font-size:12px}.nav-btn.section-link .nav-icon{font-size:13px}@media(max-width:900px){.tracker-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-mark">P</div><div><div class="brand-title">PLACEMENT OS</div><div class="brand-sub">DSA command center · 2027</div></div></div>
-  <div><div class="nav-label">Workspace</div><nav class="nav">
-    <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">◫</span> Overview</button>
-    <button class="nav-btn" data-view="bank"><span class="nav-icon">☷</span> Question bank <span class="nav-count" id="navTotal">331</span></button>
-    <button class="nav-btn" data-view="tracker"><span class="nav-icon">▤</span> Source tracker <span class="nav-count">184</span></button>
-    <button class="nav-btn" data-view="companies"><span class="nav-icon">◉</span> Company progress</button>
-    <button class="nav-btn" data-view="analytics"><span class="nav-icon">▥</span> Topic analytics</button>
-    <button class="nav-btn" data-view="studylog"><span class="nav-icon">✎</span> Study log <span class="nav-count" id="navLogs">0</span></button>
-    <button class="nav-btn" data-view="trends"><span class="nav-icon">↗</span> Trend radar <span class="nav-count">2026–27</span></button>
+  <div><div class="nav-label">Prepare</div><nav class="nav">
+    <button class="nav-btn" data-view="dashboard"><span class="nav-icon">◫</span> Overview</button>
+    <button class="nav-btn active" data-view="bank" data-section=""><span class="nav-icon">☷</span> All questions <span class="nav-count" id="navTotal">342</span></button>
+    <button class="nav-btn section-link" data-view="bank" data-section="Coding & DSA"><span class="nav-icon">⌘</span> Coding & DSA <span class="nav-count" id="navCodingCount">—</span></button>
+    <button class="nav-btn section-link" data-view="bank" data-section="SQL"><span class="nav-icon">▤</span> SQL <span class="nav-count" id="navSqlCount">—</span></button>
+    <button class="nav-btn section-link" data-view="bank" data-section="DBMS"><span class="nav-icon">▦</span> DBMS <span class="nav-count" id="navDbmsCount">—</span></button>
+    <button class="nav-btn section-link" data-view="bank" data-section="Core CS"><span class="nav-icon">⌁</span> Core CS <span class="nav-count" id="navCoreCount">—</span></button>
+    <button class="nav-btn section-link" data-view="bank" data-section="Aptitude"><span class="nav-icon">◈</span> Aptitude <span class="nav-count" id="navAptitudeCount">—</span></button>
+    <button class="nav-btn section-link" data-view="bank" data-section="Puzzles"><span class="nav-icon">◇</span> Puzzles <span class="nav-count" id="navPuzzleCount">—</span></button>
+    <button class="nav-btn" data-view="tracker"><span class="nav-icon">☑</span> Source checklist <span class="nav-count">184</span></button>
+    <button class="nav-btn" data-view="companies"><span class="nav-icon">◉</span> Companies</button>
   </nav></div>
-  <div><div class="nav-label">Manage data</div><nav class="nav">
-    <button class="nav-btn" id="exportBtn"><span class="nav-icon">⇩</span> Export progress</button>
-    <button class="nav-btn" id="importBtn"><span class="nav-icon">⇧</span> Import backup</button>
-    <button class="nav-btn" id="resetBtn"><span class="nav-icon">↺</span> Reset progress</button>
-    <input type="file" id="importFile" accept="application/json,.json" class="hidden">
-  </nav></div>
-  <div class="sidebar-bottom"><div class="local-card"><div class="local-title"><span class="local-dot"></span>Local-first tracking</div><div class="local-desc">Your progress is saved in this browser. Export a backup before switching devices or clearing browser data.</div></div><div class="side-foot">2027 BATCH · INTERVIEW PREP<br>Offline-ready · No account required</div></div>
+  <div class="sidebar-bottom"><div class="local-card"><div class="local-title"><span class="local-dot"></span>Anonymous guest profile</div><div class="guest-meta" id="guestStatus">Creating your private guest profile…</div><div class="guest-sync" id="syncStatus">Connecting progress storage…</div></div><div class="side-foot">2027 BATCH · PLACEMENT PREP<br>Progress is private to this guest profile</div></div>
 </aside>
 <main class="main">
 <header class="topbar"><div><div class="eyebrow" id="eyebrow">YOUR PREPARATION, MEASURED</div><h1 class="page-title" id="pageTitle">Placement Command Center</h1><div class="page-sub" id="pageSub">A single place to track coding questions, revision, interview readiness and daily practice.</div></div><div class="top-actions"><button class="btn ghost mobile-menu" id="menuBtn">☰ Menu</button><div class="search-wrap"><span>⌕</span><input class="search" id="globalSearch" type="search" placeholder="Search questions, topics, IDs…" autocomplete="off"></div><button class="btn primary" id="startFocusBtn">▶ Start practice</button></div></header>
-<section class="view active" id="view-dashboard">
+<section class="view" id="view-dashboard">
   <div class="grid stats">
     <div class="stat"><div class="stat-top">Question bank <span class="stat-ico">☷</span></div><div class="stat-num" id="statTotal">331</div><div class="stat-foot">Across interview and practice topics</div></div>
     <div class="stat"><div class="stat-top">Completed <span class="stat-ico">✓</span></div><div class="stat-num" id="statDone">0</div><div class="stat-foot"><b id="statDonePct">0%</b> of all questions mastered</div></div>
@@ -185,11 +185,11 @@
   </div>
   <div class="grid dashboard-grid section">
     <article class="panel"><div class="panel-head"><div><div class="panel-title">Company readiness</div><div class="panel-sub">Completed questions per target company. Cross-company practice excluded from this view.</div></div><button class="btn small" data-goto="companies">Full breakdown ↗</button></div><div id="companyBars"></div></article>
-    <article class="panel"><div class="panel-head"><div><div class="panel-title">Practice activity</div><div class="panel-sub">Minutes logged in the last 7 days.</div></div><button class="btn small" data-goto="studylog">Log session +</button></div><div class="day-bars" id="weekBars"></div><div class="split" style="margin-top:12px"><span class="meta-small">Total time logged</span><strong id="totalMinutes">0 min</strong></div><div class="split" style="margin-top:7px"><span class="meta-small">Sessions recorded</span><strong id="totalSessions">0</strong></div></article>
+    <article class="panel"><div class="panel-head"><div><div class="panel-title">Recent practice</div><div class="panel-sub">Attempts started from this guest profile.</div></div></div><div class="recent-practice" id="recentPracticeList"><div class="empty">Start a question to see your recent activity here.</div></div></article>
   </div>
   <div class="footer-note">Source labels distinguish candidate-reported material from foundational practice. A question marked “recent” is not a guarantee that it will appear in your specific hiring drive. Keep original source links and verify role / round context.</div>
 </section>
-<section class="view" id="view-bank">
+<section class="view active" id="view-bank">
   <div class="view-heading"><div><h2>Question bank</h2><p>Start with the full question. Open its algorithm, explanation, code and complexity only after you have tried it.</p></div><div class="split"><span class="pill good" id="bankCompleteBadge">0 completed</span><span class="meta-small" id="bankCounts">Showing 0 questions</span></div></div>
   <div class="focus-mode" id="focusBanner"><div><div class="kicker">Practice session</div><h3 id="focusTitle">Choose your next question</h3><p id="focusText">Prioritize P1 questions with strong evidence, then revisit any question flagged for review.</p></div><button class="btn primary" id="nextQuestionBtn">Pick next question →</button></div>
   
@@ -205,6 +205,7 @@
   <div class="stat"><div class="stat-top">Already covered</div><div class="stat-num" id="trackerCovered">65</div><div class="stat-foot">Mapped to an existing question</div></div>
   <div class="stat"><div class="stat-top">Added to question bank</div><div class="stat-num" id="trackerAdded">111</div><div class="stat-foot">85 missing + 26 related variants</div></div>
   <div class="stat"><div class="stat-top">Non-coding / incomplete</div><div class="stat-num" id="trackerOther">7</div><div class="stat-foot">6 format notes + 1 lead without statement</div></div>
+  <div class="stat"><div class="stat-top">Source records checked</div><div class="stat-num" id="trackerChecked">0</div><div class="stat-foot">Your personal review checklist</div></div>
  </div>
  <div class="panel tracker-explainer"><b>How coverage is classified</b><p><b>Already covered</b> means an exact/strong equivalent was already in the bank. <b>Related variant added</b> means the source question is kept as a separate card because its constraints or wording differ. <b>Missing - added</b> means a new question card was created. The six format notes and one statement-less lead remain visible here but are not presented as solvable coding questions.</p><div class="answer-intuition"><b>Fast learning loop for every problem</b><p>1. Restate input, output and constraints. 2. Write a brute-force idea before optimising. 3. Identify the pattern and the state you must maintain (running maximum, frequency map, two pointers, queue, or DP state). 4. Dry-run a normal case and edge cases. 5. Code, then explain time and space complexity aloud. A focused 45-minute session: 5 min understand, 7 min brute force, 20 min code, 8 min test, 5 min explain.</p></div></div>
  <div class="filter-panel tracker-filters">
@@ -219,7 +220,6 @@
 
 <section class="view" id="view-companies"><div class="view-heading"><div><h2>Company progress</h2><p>Track readiness for each target hiring track. Counts update as you complete questions.</p></div><button class="btn" data-goto="bank">Browse question bank →</button></div><div class="grid company-grid" id="companyGrid"></div><div class="panel section"><div class="panel-title">How to read this view</div><div class="panel-sub" style="line-height:1.8;margin-top:9px">Company-specific questions are grouped by their reported hiring track. The “Cross-company practice” set contains foundational DSA and technical questions that strengthen preparation across employers. Completing foundational practice does not mean a company's hiring assessment is covered.</div></div></section>
 <section class="view" id="view-analytics"><div class="view-heading"><div><h2>Topic analytics</h2><p>Find weak areas, revision gaps and topics with high unfinished volume.</p></div><button class="btn" data-goto="bank">Practice a topic →</button></div><div class="grid analytics-grid"><article class="panel"><div class="panel-head"><div><div class="panel-title">Completion by topic</div><div class="panel-sub">Completed questions / total questions.</div></div></div><div id="topicAnalytics"></div></article><article class="panel"><div class="panel-head"><div><div class="panel-title">Status distribution</div><div class="panel-sub">Your full question bank at a glance.</div></div></div><div id="statusAnalytics"></div></article><article class="panel"><div class="panel-head"><div><div class="panel-title">Evidence distribution</div><div class="panel-sub">Separate candidate reports from recommended practice.</div></div></div><div id="evidenceAnalytics"></div></article><article class="panel"><div class="panel-head"><div><div class="panel-title">Priority completion</div><div class="panel-sub">Finish P1 before spending too much time on low priority.</div></div></div><div id="priorityAnalytics"></div></article></div><div class="panel section"><div class="panel-title">Revision due</div><div class="panel-sub" style="margin-bottom:13px">Questions with a revision date today or earlier.</div><div class="queue" id="reviewDueList"></div></div></section>
-<section class="view" id="view-studylog"><div class="view-heading"><div><h2>Study log</h2><p>Record effort and outcomes. Progress is stored locally in this browser.</p></div><span class="pill good" id="logCounter">0 sessions</span></div><div class="panel"><div class="panel-head"><div><div class="panel-title">Log a practice session</div><div class="panel-sub">Record time spent, result, and any lesson to revisit.</div></div></div><form id="logForm" class="log-form"><div class="form-field"><label for="logDate">Practice date</label><input type="date" id="logDate" required></div><div class="form-field"><label for="logQuestion">Question</label><select id="logQuestion" required></select></div><div class="form-field"><label for="logDuration">Minutes spent</label><input type="number" id="logDuration" min="1" max="1440" value="45" required></div><div class="form-field"><label for="logOutcome">Outcome</label><select id="logOutcome"><option value="Solved independently">Solved independently</option><option value="Solved with hints">Solved with hints</option><option value="Need revision">Need revision</option><option value="Could not solve">Could not solve</option><option value="Concept review">Concept review</option></select></div><div class="form-field full"><label for="logNotes">Notes / what you learned</label><textarea id="logNotes" placeholder="Approach, complexity, bug you hit, or follow-up to practise…"></textarea></div><div class="full split"><span class="meta-small">Logging a session updates practice history and can update question status.</span><button class="btn primary" type="submit">＋ Save study session</button></div></form></div><div class="panel section"><div class="panel-head"><div><div class="panel-title">Recent sessions</div><div class="panel-sub">Newest first · Export your data for backup.</div></div><button class="btn small" id="exportLogsBtn">Export backup ↓</button></div><div class="log-table-wrap" id="logTable"></div></div></section>
 <section class="view" id="view-trends">
  <div class="view-heading"><div><h2>2026–27 Company Question Radar</h2><p>Refreshed 21 Dec 2026 from PrepInsta pages/videos and recent Reddit candidate reports. Company question sets vary by role, campus, test slot and hiring stage; treat these as leads to practise, not guaranteed repeats.</p></div><button class="btn primary" data-goto="bank">Open question bank →</button></div>
  <div class="grid trend-stats">
@@ -286,17 +286,45 @@ function evidenceKind(q){const e=(q.evidence+' '+q.round+' '+q.date).toLowerCase
 function evidenceLabel(q){const e=(q.evidence||'').toLowerCase();if(e.includes('prepinsta'))return 'PrepInsta source';const k=evidenceKind(q);return k==='practice'?'Practice only':k==='weak'?'Partial / verify':'Candidate-reported'}
 const BANK_SECTIONS = [
  {name:'Coding & DSA',number:'01',description:'Arrays, strings, linked lists, trees, graphs, sorting, greedy, dynamic programming and problem-solving patterns.'},
- {name:'DBMS & SQL',number:'02',description:'SQL queries, joins, window functions, normalization, transactions and database concepts.'},
- {name:'Core CS & Technical',number:'03',description:'Operating systems, OOP, networking, system design and technical interview fundamentals.'},
- {name:'Aptitude & Puzzles',number:'04',description:'Reasoning, puzzles and mixed interview exercises.'}
+ {name:'SQL',number:'02',description:'SQL query writing, joins, grouping, subqueries, window functions and salary questions.'},
+ {name:'DBMS',number:'03',description:'Normalization, keys, constraints, ACID, transactions, indexing and relational database concepts.'},
+ {name:'Core CS',number:'04',description:'Operating systems, OOP, networking, system design and technical interview fundamentals.'},
+ {name:'Aptitude',number:'05',description:'Quantitative aptitude, logical reasoning and assessment-style problem solving.'},
+ {name:'Puzzles',number:'06',description:'Interview puzzles, game reasoning and classic logic problems.'}
 ];
 function questionSection(q){
  const topic=(q.topicGroup||'').toLowerCase();
  const content=((q.pattern||'')+' '+(q.question||'')+' '+(q.round||'')).toLowerCase();
- if(topic.includes('sql')||topic.includes('dbms')||topic.includes('database')||/\b(sql|dbms|database|query|queries|salary|salaries|join|joins|normalization|normalisation|transaction|commit|rollback|acid|window function)\b/.test(content)) return 'DBMS & SQL';
- if(topic.includes('core cs')||topic.includes('technical interview')||/\b(oops|solid|operating system|cpu scheduling|round robin|networking|computer networks|system design|url shortener|threading|process scheduling)\b/.test(content)) return 'Core CS & Technical';
- if(topic==='puzzles'||topic==='other / mixed'||/\b(puzzle|aptitude|reasoning|brain teaser|riddle)\b/.test(content)) return 'Aptitude & Puzzles';
+ if(topic.includes('puzzle')||/\b(water jug|sprague.grundy|game theory|riddle|brain teaser)\b/.test(content))return 'Puzzles';
+ if(topic.includes('aptitude')||/\b(aptitude|quantitative reasoning|logical reasoning|probability|percentage|profit and loss|time and work|time speed distance)\b/.test(content))return 'Aptitude';
+ if(topic.includes('technical interview')&&/\b(operating system|cpu scheduling|round robin|solid|networking|transport.layer|system design|url shortener|event.loop|threading|process)\b/.test(content))return 'Core CS';
+ if(topic.includes('sql')||/\b(sql query|sql:|second highest salary|10th highest salary|customers who never ordered|group by|having|select statement|three sql queries|3.table join|delete duplicate records|duplicate names and ids)\b/.test(content))return 'SQL';
+ if(topic.includes('dbms')||/\b(dbms|normalization|normalisation|bcnf|acid|commit|rollback|primary key|foreign key|candidate key|referential integrity|database transaction|database index|indexing|isolation level)\b/.test(content))return 'DBMS';
+ if(topic.includes('core cs')||/\b(operating system|cpu scheduling|round robin|solid principles|oops|object oriented|networking|transport.layer|computer networks|system design|url shortener|event.loop|threading|process scheduling|denormalization)\b/.test(content))return 'Core CS';
  return 'Coding & DSA';
+}
+function topicGroupLabel(q){
+ const t=(q.topicGroup||'').toLowerCase();
+ if(t.includes('array'))return 'Arrays';
+ if(t.includes('string'))return 'Strings';
+ if(t.includes('linked'))return 'Linked List';
+ if(t.includes('tree'))return 'Trees';
+ if(t.includes('graph'))return 'Graphs';
+ if(t.includes('greedy'))return 'Greedy';
+ if(t.includes('dynamic'))return 'Dynamic Programming';
+ if(t.includes('sorting'))return 'Sorting & Searching';
+ if(t.includes('heap')||t.includes('hash'))return 'Heaps & Hashing';
+ if(t.includes('stack')||t.includes('queue'))return 'Stacks & Queues';
+ if(t.includes('matrix'))return 'Matrix';
+ if(t.includes('sliding'))return 'Sliding Window';
+ if(t.includes('math')||t.includes('bit'))return 'Math & Bits';
+ if(t.includes('sql'))return 'SQL';
+ if(t.includes('dbms'))return 'DBMS';
+ if(t.includes('core cs'))return 'Core CS';
+ if(t.includes('puzzle'))return 'Puzzles';
+ if(t.includes('aptitude'))return 'Aptitude';
+ if(t.includes('other'))return 'Other / Mixed';
+ return q.topicGroup||'Other';
 }
 function sectionRank(q){return BANK_SECTIONS.findIndex(s=>s.name===questionSection(q));}
 function topicRank(q){
