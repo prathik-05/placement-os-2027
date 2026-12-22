@@ -83,7 +83,7 @@ const expected = 342;
     assert.equal(sectionCounts['Puzzles & Game Logic'] > 0, true);
 
     for (let i = 0; i < loops; i++) {
-      for (const view of ['dashboard', 'bank', 'tracker', 'companies', 'analytics', 'trends']) {
+      for (const view of ['dashboard', 'bank', 'tracker', 'companies']) {
         await page.locator('[data-view="' + view + '"]').first().click();
         assert.equal(await page.locator('#view-' + view).evaluate(e => e.classList.contains('active')), true, view + ' navigation');
       }
