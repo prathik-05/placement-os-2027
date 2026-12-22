@@ -58,7 +58,7 @@ const expected = 342;
     assert.equal(await page.title(), 'Placement OS — 2027 Company Coding Intelligence');
     assert.equal(await page.locator('#view-bank').evaluate(e => e.classList.contains('active')), true, 'question bank is the landing page');
     assert.equal(await page.locator('#statTotal').innerText(), String(expected), '342 questions render');
-    await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
+    try { await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud', { timeout: 15000 }); } catch (error) { const status = await page.locator('#syncStatus').textContent().catch(() => 'missing'); const guest = await page.locator('#guestStatus').textContent().catch(() => 'missing'); throw new Error('Initial guest sync failed. status=' + status + '; guest=' + guest + '; pageErrors=' + JSON.stringify(pageErrors) + '; consoleErrors=' + JSON.stringify(consoleErrors) + '; cause=' + error.message); }
     const guestId = await page.evaluate(() => localStorage.getItem('placement_os_guest_id_v1'));
     assert.match(guestId, /^[0-9a-f-]{36}$/i, 'a unique anonymous guest identity is created');
 
