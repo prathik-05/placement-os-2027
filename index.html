@@ -459,12 +459,12 @@ function practiceLinksHtml(q){
  const used=new Set();
  if(match){
   used.add(match.url);
-  links.push('<a class="practice-link primary" data-practice-link href="'+escapeHtml(match.url)+'" target="_self" rel="noopener noreferrer">'+escapeHtml(match.label)+' '+(match.exact?'↗':'· similar ↗')+'</a>');
+  links.push('<a class="practice-link primary" data-practice-link href="'+escapeHtml(match.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(match.label)+' '+(match.exact?'↗':'· similar ↗')+'</a>');
  }
  for(const item of extraProblemLinks(q)){
   if(used.has(item.url))continue;
   used.add(item.url);
-  links.push('<a class="practice-link secondary" data-practice-link href="'+escapeHtml(item.url)+'" target="_self" rel="noopener noreferrer">'+escapeHtml(item.label)+' ↗</a>');
+  links.push('<a class="practice-link secondary" data-practice-link href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(item.label)+' ↗</a>');
  }
  if(q.url&&(!match||q.url!==match.url))links.push('<a class="practice-link secondary" data-source-link href="'+escapeHtml(q.url)+'" target="_blank" rel="noopener noreferrer">Original company report ↗</a>');
  if(!match&&!links.length&&!q.url)links.push('<span class="source-missing">No verified external problem link</span>');
