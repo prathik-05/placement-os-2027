@@ -53,12 +53,12 @@ const expected = 342;
   page.on('requestfailed', r => failedRequests.push(r.url()));
 
   try {
-    const response = await page.goto(base, { waitUntil: 'networkidle', timeout: 60000 });
+    const response = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 60000 });
     assert.equal(response.status(), 200);
     assert.equal(await page.title(), 'Placement OS — 2027 Company Coding Intelligence');
     assert.equal(await page.locator('#view-bank').evaluate(e => e.classList.contains('active')), true, 'question bank is the landing page');
     assert.equal(await page.locator('#statTotal').innerText(), String(expected), '342 questions render');
-    try { await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud', { timeout: 15000 }); } catch (error) { const status = await page.locator('#syncStatus').textContent().catch(() => 'missing'); const guest = await page.locator('#guestStatus').textContent().catch(() => 'missing'); throw new Error('Initial guest sync failed. status=' + status + '; guest=' + guest + '; pageErrors=' + JSON.stringify(pageErrors) + '; consoleErrors=' + JSON.stringify(consoleErrors) + '; cause=' + error.message); }
+    try { await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud', null, { timeout: 15000 }); } catch (error) { const status = await page.locator('#syncStatus').textContent().catch(() => 'missing'); const guest = await page.locator('#guestStatus').textContent().catch(() => 'missing'); throw new Error('Initial guest sync failed. status=' + status + '; guest=' + guest + '; pageErrors=' + JSON.stringify(pageErrors) + '; consoleErrors=' + JSON.stringify(consoleErrors) + '; cause=' + error.message); }
     const guestId = await page.evaluate(() => localStorage.getItem('placement_os_guest_id_v1'));
     assert.match(guestId, /^[0-9a-f-]{36}$/i, 'a unique anonymous guest identity is created');
 
@@ -118,7 +118,7 @@ const expected = 342;
     await q001.locator('[data-complete="Q001"]').click();
     assert.equal(await page.locator('#card-Q001 [data-status-select]').inputValue(), 'Completed');
     await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
     await page.locator('#globalSearch').fill('Q001');
     assert.equal(await page.locator('#card-Q001 [data-status-select]').inputValue(), 'Completed', 'question completion survives reload');
@@ -135,7 +135,7 @@ const expected = 342;
     assert.equal(await trackerCheck.isChecked(), true);
     await page.waitForFunction(() => document.querySelector('#trackerChecked')?.textContent === '1');
     await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
     await page.locator('[data-view="tracker"]').click();
     await page.locator('#trackerSearch').fill('Maximum Product Subarray');
@@ -174,7 +174,7 @@ const expected = 342;
     // A second browser profile receives a different, empty guest record.
     const secondContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const secondPage = await secondContext.newPage();
-    await secondPage.goto(base, { waitUntil: 'networkidle' });
+    await secondPage.goto(base, { waitUntil: 'domcontentloaded' });
     await secondPage.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud');
     const secondGuestId = await secondPage.evaluate(() => localStorage.getItem('placement_os_guest_id_v1'));
     assert.notEqual(secondGuestId, guestId, 'each guest browser profile has a distinct identity');
