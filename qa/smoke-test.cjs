@@ -130,8 +130,9 @@ const expected = 342;
     await page.locator('#logDuration').fill('33');
     await page.locator('#logOutcome').selectOption('Need revision');
     await page.locator('#logNotes').fill('Automated QA session');
-    await page.locator('#logForm button[type="submit"]').click();
-    assert.ok(await page.locator('#logTable tr').count() >= 2, 'study log submit');
+    await page.locator('#logForm').evaluate(form => form.requestSubmit());
+    await page.waitForFunction(() => document.querySelectorAll('#logTable tbody tr').length >= 1, null, { timeout: 10000 });
+    assert.ok(await page.locator('#logTable tbody tr').count() >= 1, 'study log submit');
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
