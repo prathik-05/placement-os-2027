@@ -161,7 +161,7 @@
     <button class="nav-btn section-link" data-view="bank" data-section="DBMS"><span class="nav-icon">▦</span> DBMS <span class="nav-count" id="navDbmsCount">—</span></button>
     <button class="nav-btn section-link" data-view="bank" data-section="Core CS"><span class="nav-icon">⌁</span> Core CS <span class="nav-count" id="navCoreCount">—</span></button>
     <button class="nav-btn section-link" data-view="bank" data-section="Aptitude"><span class="nav-icon">◈</span> Aptitude <span class="nav-count" id="navAptitudeCount">—</span></button>
-    <button class="nav-btn section-link" data-view="bank" data-section="Puzzles"><span class="nav-icon">◇</span> Puzzles <span class="nav-count" id="navPuzzleCount">—</span></button>
+    <button class="nav-btn section-link" data-view="bank" data-section="Puzzles & Game Logic"><span class="nav-icon">◇</span> Puzzles & Game Logic <span class="nav-count" id="navPuzzleCount">—</span></button>
     <button class="nav-btn" data-view="tracker"><span class="nav-icon">☑</span> Source checklist <span class="nav-count">184</span></button>
     <button class="nav-btn" data-view="companies"><span class="nav-icon">◉</span> Companies</button>
   </nav></div>
@@ -278,7 +278,7 @@ function loadState(){try{const raw=localStorage.getItem(KEY);if(raw){const parse
 function guestIdentity(){try{let id=localStorage.getItem(GUEST_KEY);if(!id){id=crypto.randomUUID();localStorage.setItem(GUEST_KEY,id)}return id}catch(e){return crypto.randomUUID()}}
 function setSyncStatus(message){const el=$('syncStatus');if(el)el.textContent=message}
 function saveLocalState(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('Local progress storage unavailable.',e)}}
-function mergeGuestStates(local,remote){const merged={progress:{},trackerChecklist:{},logs:local.logs||[],updatedAt:local.updatedAt||remote.updatedAt||null};const keys=new Set([...Object.keys(local.progress||{}),...Object.keys(remote.progress||{})]);for(const id of keys){const a=local.progress?.[id],b=remote.progress?.[id];const ta=Date.parse(a?.updatedAt||local.updatedAt||0)||0,tb=Date.parse(b?.updatedAt||remote.updatedAt||0)||0;merged.progress[id]=ta>=tb?(a||b):(b||a)}const checks=new Set([...Object.keys(local.trackerChecklist||{}),...Object.keys(remote.trackerChecklist||{})]);for(const id of checks){const a=local.trackerChecklist?.[id],b=remote.trackerChecklist?.[id];const ta=Date.parse(a?.updatedAt||local.updatedAt||0)||0,tb=Date.parse(b?.updatedAt||remote.updatedAt||0)||0;merged.trackerChecklist[id]=ta>=tb?(a||b):(b||a)}const la=Date.parse(local.updatedAt||0)||0,rb=Date.parse(remote.updatedAt||0)||0;merged.updatedAt=new Date(Math.max(la,rb,Date.now())).toISOString();return merged}
+function mergeGuestStates(local,remote){const merged={progress:{},trackerChecklist:{},logs:local.logs||[],updatedAt:local.updatedAt||remote.updatedAt||null};const keys=new Set([...Object.keys(local.progress||{}),...Object.keys(remote.progress||{})]);for(const id of keys){const a=local.progress?.[id],b=remote.progress?.[id];const ta=Date.parse(a?.updatedAt||0)||0,tb=Date.parse(b?.updatedAt||0)||0;merged.progress[id]=ta>=tb?(a||b):(b||a)}const checks=new Set([...Object.keys(local.trackerChecklist||{}),...Object.keys(remote.trackerChecklist||{})]);for(const id of checks){const a=local.trackerChecklist?.[id],b=remote.trackerChecklist?.[id];const ta=Date.parse(a?.updatedAt||0)||0,tb=Date.parse(b?.updatedAt||0)||0;merged.trackerChecklist[id]=ta>=tb?(a||b):(b||a)}const la=Date.parse(local.updatedAt||0)||0,rb=Date.parse(remote.updatedAt||0)||0;merged.updatedAt=new Date(Math.max(la,rb,Date.now())).toISOString();return merged}
 async function pushGuestState(){if(!guestId)return;setSyncStatus('Syncing your progress…');const payload={progress:state.progress,trackerChecklist:state.trackerChecklist,updatedAt:state.updatedAt||new Date().toISOString()};const response=await fetch('/api/progress',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({guestId,state:payload})});if(!response.ok)throw new Error('Cloud save returned '+response.status);setSyncStatus('Saved privately to cloud')}
 function scheduleCloudSync(){if(!cloudReady)return;clearTimeout(cloudSyncTimer);cloudSyncTimer=setTimeout(()=>pushGuestState().catch(e=>{console.warn('Cloud sync failed',e);setSyncStatus('Offline · saved on this device')}),700)}
 async function syncGuestState(){guestId=guestIdentity();if($('guestStatus'))$('guestStatus').textContent='Guest · '+guestId.slice(0,8);setSyncStatus('Loading your saved progress…');try{const response=await fetch('/api/progress?guestId='+encodeURIComponent(guestId),{cache:'no-store'});if(!response.ok)throw new Error('Cloud load returned '+response.status);const data=await response.json();if(data.state)state=mergeGuestStates(state,data.state);cloudReady=true;saveLocalState();updateCounters();renderAll();await pushGuestState()}catch(e){cloudReady=true;console.warn('Guest cloud sync unavailable',e);setSyncStatus('Offline · saved on this device')}}
@@ -299,21 +299,26 @@ const BANK_SECTIONS = [
  {name:'DBMS',number:'03',description:'Normalization, keys, constraints, ACID, transactions, indexing and relational database concepts.'},
  {name:'Core CS',number:'04',description:'Operating systems, OOP, networking, system design and technical interview fundamentals.'},
  {name:'Aptitude',number:'05',description:'Quantitative aptitude, logical reasoning and assessment-style problem solving.'},
- {name:'Puzzles',number:'06',description:'Interview puzzles, game reasoning and classic logic problems.'}
+ {name:'Puzzles & Game Logic',number:'06',description:'Interview puzzles, game reasoning and classic logic problems.'}
 ];
 function questionSection(q){
- const topic=(q.topicGroup||'').toLowerCase();
- const content=((q.pattern||'')+' '+(q.question||'')+' '+(q.round||'')).toLowerCase();
- if(topic.includes('puzzle')||/\b(water jug|sprague.grundy|game theory|riddle|brain teaser)\b/.test(content))return 'Puzzles';
+ const topic=(q.topicGroup||'').toLowerCase(),pattern=(q.pattern||'').toLowerCase();
+ const content=(pattern+' '+(q.question||'')+' '+(q.round||'')).toLowerCase();
+ if(topic.includes('puzzle')||/\b(water jug|sprague.grundy|game theory|riddle|brain teaser)\b/.test(content))return 'Puzzles & Game Logic';
  if(topic.includes('aptitude')||/\b(aptitude|quantitative reasoning|logical reasoning|probability|percentage|profit and loss|time and work|time speed distance)\b/.test(content))return 'Aptitude';
- if(topic.includes('technical interview')&&/\b(operating system|cpu scheduling|round robin|solid|networking|transport.layer|system design|url shortener|event.loop|threading|process)\b/.test(content))return 'Core CS';
- if(topic.includes('sql')||/\b(sql query|sql:|second highest salary|10th highest salary|customers who never ordered|group by|having|select statement|three sql queries|3.table join|delete duplicate records|duplicate names and ids)\b/.test(content))return 'SQL';
- if(topic.includes('dbms')||/\b(dbms|normalization|normalisation|bcnf|acid|commit|rollback|primary key|foreign key|candidate key|referential integrity|database transaction|database index|indexing|isolation level)\b/.test(content))return 'DBMS';
+ if(topic.includes('technical interview')&&/\b(operating system|cpu scheduling|round robin|solid|networking|transport.layer|system design|url shortener|event.loop|threading|process|denormalization|bcnf|normalization|acid)\b/.test(content))return 'Core CS';
+ if(topic==='sql / dbms'){
+  if(pattern==='dbms'||pattern.startsWith('dbms')||/\b(database|normalization|normalisation|bcnf|acid|transaction|candidate key|primary key|foreign key|constraints)\b/.test(content))return 'DBMS';
+  return 'SQL';
+ }
+ if(topic.includes('sql')||/\b(sql query|sql:|second highest salary|10th highest salary|customers who never ordered|group by|having|select statement|three sql queries|3.table join|delete duplicate records|duplicate names and ids|window function)\b/.test(content))return 'SQL';
+ if(topic.includes('dbms')||/\b(dbms|normalization|normalisation|bcnf|acid|commit|rollback|primary key|foreign key|candidate key|referential integrity|database transaction|database index|isolation level)\b/.test(content))return 'DBMS';
  if(topic.includes('core cs')||/\b(operating system|cpu scheduling|round robin|solid principles|oops|object oriented|networking|transport.layer|computer networks|system design|url shortener|event.loop|threading|process scheduling|denormalization)\b/.test(content))return 'Core CS';
  return 'Coding & DSA';
 }
 function topicGroupLabel(q){
- const t=(q.topicGroup||'').toLowerCase();
+ const t=(q.topicGroup||'').toLowerCase(),content=((q.pattern||'')+' '+(q.question||'')).toLowerCase();
+ if(/sprague.grundy|game theory/.test(content))return 'Game Theory';
  if(t.includes('array'))return 'Arrays';
  if(t.includes('string'))return 'Strings';
  if(t.includes('linked'))return 'Linked List';
