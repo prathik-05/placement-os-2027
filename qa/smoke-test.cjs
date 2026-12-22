@@ -75,21 +75,20 @@ const expected = 342;
     const firstCard = page.locator('#card-Q340');
     await firstCard.waitFor({ state: 'visible' });
     assert.equal(await firstCard.getAttribute('data-subject-section'), 'DBMS & SQL');
-    const questionBlock = firstCard.locator('.question-statement');
+    const questionBlock = firstCard.locator('.simple-question-text');
     const answerPanel = firstCard.locator('.solution-panel');
     assert.ok(await questionBlock.count(), 'question shown before answer');
     const orderInCard = await firstCard.evaluate(card => {
-      const question = card.querySelector('.question-statement');
+      const question = card.querySelector('.simple-question-text');
       const answer = card.querySelector('.solution-panel');
       return !!question && !!answer && !!(question.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
     assert.equal(orderInCard, true, 'question precedes algorithm panel');
     await firstCard.locator('[data-solution]').click();
     const steps = (await answerPanel.innerText()).toLowerCase();
-    assert.ok(steps.indexOf('step 1') >= 0, 'understanding step');
-    assert.ok(steps.indexOf('step 2 · algorithm / approach') > steps.indexOf('step 1'), 'algorithm follows question');
-    assert.ok(steps.indexOf('step 3 · code') > steps.indexOf('step 2 · algorithm / approach'), 'code follows algorithm');
-    assert.ok(steps.indexOf('step 4 · complexity') > steps.indexOf('step 3 · code'), 'complexity follows code');
+    assert.ok(steps.indexOf('approach') >= 0, 'approach is present');
+    assert.ok(steps.indexOf('solution · sql') > steps.indexOf('approach'), 'SQL solution follows the approach');
+    assert.ok(steps.indexOf('time:') > steps.indexOf('solution · sql'), 'complexity follows the solution');
     await page.locator('#clearFiltersBtn').click();
 
     const status = page.locator('#questionList [data-status-select]').first();
@@ -116,7 +115,7 @@ const expected = 342;
     await page.locator('#globalSearch').fill('Q342');
     await page.locator('#card-Q342').waitFor({ state: 'visible' });
     await page.locator('[data-solution="Q342"]').click();
-    assert.ok(await page.locator('#solution-Q342 .answer-intuition').count() > 0, 'partial recall caveat');
+    assert.ok(await page.locator('#solution-Q342 .answer-gap').count() > 0, 'partial recall is marked as incomplete rather than invented');
     await page.locator('[data-view="tracker"]').first().click();
     await page.locator('#trackerSearch').fill('Maximum Product Subarray');
     assert.ok(await page.locator('#trackerList .tracker-card').count() > 0, 'tracker search');
@@ -157,13 +156,13 @@ const expected = 342;
       href: link.href,
       target: link.target
     })));
-    assert.equal(practiceTargets.length, 3, 'direct problem + LeetCode and GFG searches');
+    assert.equal(practiceTargets.length, 3, 'LeetCode, GFG and InterviewBit destinations');
     assert.ok(practiceTargets.every(link => link.target === '_self'), 'practice links use current-tab navigation');
     assert.match(practiceTargets[0].href, /^https:\/\/leetcode\.com\/problems\/kth-largest-element-in-an-array\//);
-    assert.match(practiceTargets[1].href, /^https:\/\/leetcode\.com\/problemset\/\?search=/);
-    assert.match(practiceTargets[2].href, /^https:\/\/www\.geeksforgeeks\.org\/\?s=/);
-    assert.equal(new URL(practiceTargets[1].href).searchParams.get('search'), 'Heap Quickselect kth largest', 'LeetCode query uses the short topic label');
-    assert.equal(new URL(practiceTargets[2].href).searchParams.get('s'), 'Heap Quickselect kth largest', 'GFG query uses the short topic label');
+    assert.equal(new URL(practiceTargets[1].href).hostname, 'www.geeksforgeeks.org');
+    assert.match(practiceTargets[1].href, /kth-largest-element-in-an-array/);
+    assert.equal(new URL(practiceTargets[2].href).hostname, 'www.interviewbit.com');
+    assert.match(practiceTargets[2].href, /kth-largest-element-of-array/);
 
     await page.route('https://leetcode.com/**', route => route.fulfill({
       status: 200, contentType: 'text/html', body: '<title>LeetCode destination test</title>'
@@ -177,7 +176,7 @@ const expected = 342;
     await page.goto(base, { waitUntil: 'networkidle' });
     await page.locator('[data-view="bank"]').first().click();
     await page.locator('#globalSearch').fill('Q161');
-    const gfgLink = page.locator('#card-Q161 .practice-links a[data-practice-link]').nth(2);
+    const gfgLink = page.locator('#card-Q161 .practice-links a[data-practice-link]').nth(1);
     await gfgLink.waitFor({ state: 'visible' });
     await page.route('https://www.geeksforgeeks.org/**', route => route.fulfill({
       status: 200, contentType: 'text/html', body: '<title>GeeksforGeeks destination test</title>'
