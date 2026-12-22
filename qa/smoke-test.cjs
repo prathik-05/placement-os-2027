@@ -82,6 +82,27 @@ const expected = 342;
     assert.equal(sectionCounts.Aptitude, 0, 'no aptitude source rows are silently invented');
     assert.equal(sectionCounts['Puzzles & Game Logic'] > 0, true);
 
+    const expectedRounds = [
+      'Online Assessment',
+      'Paper-Based Coding Round',
+      'Technical / Coding Assessment',
+      'Technical Interview · DSA / Coding',
+      'Technical Interview · Core CS / SQL / DBMS',
+      'Practice Bank · Not a confirmed interview round',
+      'Round Not Specified · Verify Source'
+    ];
+    const roundOptions = await page.locator('#filterRound option').evaluateAll(xs => xs.slice(1).map(x => x.value));
+    assert.deepEqual(roundOptions, expectedRounds, 'round-first classification');
+    const roundChips = await page.locator('#bankSectionIndex [data-bank-round-filter]').evaluateAll(xs => xs.map(x => x.getAttribute('data-bank-round-filter')));
+    assert.deepEqual(roundChips, ['', ...expectedRounds.filter(name => roundOptions.includes(name))], 'round quick navigation');
+    const roundCounts = await page.evaluate(() => Object.fromEntries(
+      ROUND_SECTIONS.map(round => [round, QUESTIONS.filter(q => roundCategory(q) === round).length])
+    ));
+    assert.ok(roundCounts['Paper-Based Coding Round'] > 0, 'paper round contains source-backed questions');
+    assert.ok(roundCounts['Technical Interview · DSA / Coding'] > 0, 'technical DSA interview questions exist');
+    assert.ok(roundCounts['Technical Interview · Core CS / SQL / DBMS'] > 0, 'technical core CS interview questions exist');
+    assert.ok(roundCounts['Online Assessment'] > 0, 'online assessment questions exist');
+
     for (let i = 0; i < loops; i++) {
       for (const view of ['dashboard', 'bank', 'tracker', 'companies']) {
         await page.locator('[data-view="' + view + '"]').first().click();
@@ -97,6 +118,19 @@ const expected = 342;
     assert.ok(await page.locator('#questionList .question-card').count() > 0, 'DBMS questions appear');
     await page.locator('[data-view="bank"][data-section="Coding & DSA"]').click();
     assert.ok(await page.locator('#questionList .question-card').count() > 0, 'coding questions appear');
+
+    await page.locator('#filterSection').selectOption('');
+    await page.locator('#filterRound').selectOption('Paper-Based Coding Round');
+    assert.ok(await page.locator('#questionList .question-card').count() > 0, 'paper round questions appear');
+    assert.ok(await page.locator('#questionList').innerText().then(t => t.includes('Paper-Based Coding Round')), 'paper round is clearly labelled');
+    await page.locator('#clearFiltersBtn').click();
+    await page.locator('#globalSearch').fill('Q001');
+    const problemCard = page.locator('#card-Q001');
+    await problemCard.waitFor({ state: 'visible' });
+    await problemCard.locator('[data-solution="Q001"]').click();
+    assert.ok(await page.locator('#solution-Q001 .problem-statement').innerText().then(t => t.includes('PROBLEM STATEMENT')), 'LeetCode-style problem statement');
+    assert.ok(await page.locator('#solution-Q001 .problem-context').innerText().then(t => t.includes('Technical Interview')), 'problem context identifies interview round');
+    await page.locator('#clearFiltersBtn').click();
 
     await page.locator('#globalSearch').fill('Two Sum');
     assert.ok(await page.locator('#questionList .question-card').count() > 0, 'question search');
