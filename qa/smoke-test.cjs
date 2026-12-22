@@ -104,7 +104,7 @@ const expectedMinimum = 330;
     assert.ok(roundCounts['Online Assessment'] > 0, 'online assessment questions exist');
 
     for (let i = 0; i < loops; i++) {
-      for (const view of ['dashboard', 'bank', 'tracker', 'companies']) {
+      for (const view of ['dashboard', 'bank', 'tracker', 'roadmap', 'companies']) {
         await page.locator('[data-view="' + view + '"]').first().click();
         assert.equal(await page.locator('#view-' + view).evaluate(e => e.classList.contains('active')), true, view + ' navigation');
       }
@@ -118,6 +118,15 @@ const expectedMinimum = 330;
     assert.ok(await page.locator('#questionList .question-card').count() > 0, 'DBMS questions appear');
     await page.locator('[data-view="bank"][data-section="Coding & DSA"]').click();
     assert.ok(await page.locator('#questionList .question-card').count() > 0, 'coding questions appear');
+
+    await page.locator('[data-view="roadmap"]').click();
+    assert.equal(await page.locator('#roadmapList .roadmap-item').count(), 12, '12-step DSA roadmap renders');
+    assert.ok(await page.locator('#roadmapList .roadmap-item').first().innerText().then(t => t.includes('Arrays')), 'roadmap starts with arrays');
+    await page.locator('[data-view="companies"]').click();
+    await page.locator('#companySearch').fill('Infosys');
+    assert.ok(await page.locator('#companyGrid .company-card').count() > 0, 'company search returns matching company');
+    assert.ok(await page.locator('#companyGrid').innerText().then(t => t.includes('candidate-reported') && t.includes('practice-only')), 'company cards distinguish reported and practice questions');
+    await page.locator('#companySearch').fill('');
 
     await page.locator('#filterSection').selectOption('');
     await page.locator('#filterRound').selectOption('Paper-Based Coding Round');
@@ -164,6 +173,7 @@ const expectedMinimum = 330;
     // Source tracker checklist is independent from question completion and persists to cloud.
     await page.locator('[data-view="tracker"]').click();
     await page.locator('#trackerSearch').fill('Maximum Product Subarray');
+    assert.ok(await page.locator('#trackerList').innerText().then(t => t.includes('Source URL available') && t.includes('Mapped to Q221')), 'source audit shows URL and question mapping separately');
     const trackerCheck = page.locator('#trackerList [data-tracker-check="TRK-001"]');
     await trackerCheck.check();
     assert.equal(await trackerCheck.isChecked(), true);
