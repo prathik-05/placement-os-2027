@@ -57,9 +57,9 @@ const expectedMinimum = 330;
     assert.equal(response.status(), 200);
     assert.equal(await page.title(), 'Placement OS — 2027 Company Coding Intelligence');
     assert.equal(await page.locator('#view-bank').evaluate(e => e.classList.contains('active')), true, 'question bank is the landing page');
-    const runtimeQuestionCount = await page.evaluate(() => QUESTIONS.length);
+    const runtimeQuestionCount = await page.evaluate(() => window.__PLACEMENT_QA__.questionCount);
     const displayedQuestionCount = Number(await page.locator('#statTotal').innerText());
-    console.log('Question count diagnostic:', JSON.stringify({ runtimeQuestionCount, displayedQuestionCount, externalRecentQuestions: EXTERNAL_RECENT_QUESTIONS.length }));
+    console.log('Question count diagnostic:', JSON.stringify({ runtimeQuestionCount, displayedQuestionCount, externalRecentQuestions: (await page.evaluate(() => window.__PLACEMENT_QA__.externalRecentCount)) }));
     assert.equal(displayedQuestionCount, runtimeQuestionCount, 'displayed question count matches actual bank records');
     assert.ok(runtimeQuestionCount >= expectedMinimum, 'question bank contains at least 330 records');
     try { await page.waitForFunction(() => document.querySelector('#syncStatus')?.textContent === 'Saved privately to cloud', null, { timeout: 15000 }); } catch (error) { const status = await page.locator('#syncStatus').textContent().catch(() => 'missing'); const guest = await page.locator('#guestStatus').textContent().catch(() => 'missing'); throw new Error('Initial guest sync failed. status=' + status + '; guest=' + guest + '; pageErrors=' + JSON.stringify(pageErrors) + '; consoleErrors=' + JSON.stringify(consoleErrors) + '; cause=' + error.message); }
@@ -76,9 +76,7 @@ const expectedMinimum = 330;
     assert.deepEqual(options, expectedSections, 'separate subject sections');
     const chips = await page.locator('#bankSectionIndex [data-bank-section-filter]').evaluateAll(xs => xs.map(x => x.getAttribute('data-bank-section-filter')));
     assert.deepEqual(chips, ['', ...expectedSections], 'subject quick navigation');
-    const sectionCounts = await page.evaluate(() => Object.fromEntries(
-      BANK_SECTIONS.map(section => [section.name, QUESTIONS.filter(q => questionSection(q) === section.name).length])
-    ));
+    const sectionCounts = await page.evaluate(() => window.__PLACEMENT_QA__.sectionCounts);
     assert.equal(sectionCounts['Coding & DSA'] > 0, true);
     assert.equal(sectionCounts.SQL > 0, true);
     assert.equal(sectionCounts.DBMS > 0, true);
@@ -98,9 +96,7 @@ const expectedMinimum = 330;
     const roundOptions = await page.locator('#filterRound option').evaluateAll(xs => xs.slice(1).map(x => x.value));
     assert.deepEqual(roundOptions, expectedRounds, 'round-first classification');
     const roundChips = await page.locator('#bankSectionIndex [data-bank-round-filter]').evaluateAll(xs => xs.map(x => x.getAttribute('data-bank-round-filter')));
-    const roundCounts = await page.evaluate(() => Object.fromEntries(
-      ROUND_SECTIONS.map(round => [round, QUESTIONS.filter(q => roundCategory(q) === round).length])
-    ));
+    const roundCounts = await page.evaluate(() => window.__PLACEMENT_QA__.roundCounts);
     assert.deepEqual(roundChips, ['', ...expectedRounds.filter(name => roundCounts[name] > 0)], 'round quick navigation');
     assert.ok(roundCounts['Paper-Based Coding Round'] > 0, 'paper round contains source-backed questions');
     assert.ok(roundCounts['Technical Interview · DSA / Coding'] > 0, 'technical DSA interview questions exist');
