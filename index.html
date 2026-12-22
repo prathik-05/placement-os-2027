@@ -362,6 +362,7 @@ const ROUND_SECTIONS=[
 function sectionRank(q){return BANK_SECTIONS.findIndex(s=>s.name===questionSection(q));}
 function roundRank(q){return ROUND_SECTIONS.indexOf(roundCategory(q));}
 function roundSubjectLabel(q){const s=questionSection(q);return s==='Coding & DSA'?topicGroupLabel(q):s;}
+window.__PLACEMENT_QA__={questionCount:QUESTIONS.length,externalRecentCount:EXTERNAL_RECENT_QUESTIONS.length,sectionCounts:Object.fromEntries(BANK_SECTIONS.map(section=>[section.name,QUESTIONS.filter(q=>questionSection(q)===section.name).length])),roundCounts:Object.fromEntries(ROUND_SECTIONS.map(round=>[round,QUESTIONS.filter(q=>roundCategory(q)===round).length]))};
 return BANK_SECTIONS.findIndex(s=>s.name===questionSection(q));}
 function topicRank(q){
  const t=((q.topicGroup||'')+' '+(q.pattern||'')).toLowerCase();
