@@ -444,6 +444,24 @@ function practiceLinksHtml(q){
  if(!match&&!q.url)links.push('<span class="source-missing">No verified problem link</span>');
  return '<div class="practice-links">'+links.join('')+'</div>';
 }
+function renderBank(){
+ const arr=getFiltered();
+ const maxPage=Math.max(1,Math.ceil(arr.length/pageSize));
+ page=Math.min(page,maxPage);
+ const shown=arr.slice((page-1)*pageSize,page*pageSize);
+ $('filterCount').textContent=arr.length+' result'+(arr.length===1?'':'s');
+ const sectionCounts=BANK_SECTIONS.map(s=>({name:s.name,count:arr.filter(q=>questionSection(q)===s.name).length}));
+ $('bankSectionIndex').innerHTML='<button class="section-chip '+(!$('filterSection').value?'active':'')+'" data-bank-section-filter="">All sections <span>'+arr.length+'</span></button>'+sectionCounts.map(s=>'<button class="section-chip '+($('filterSection').value===s.name?'active':'')+'" data-bank-section-filter="'+escapeHtml(s.name)+'">'+escapeHtml(s.name)+' <span>'+s.count+'</span></button>').join('');
+ const groups=BANK_SECTIONS.map(s=>({section:s,items:shown.filter(q=>questionSection(q)===s.name)})).filter(g=>g.items.length);
+ $('questionList').innerHTML=groups.length?groups.map(g=>{
+  const total=sectionCounts.find(s=>s.name===g.section.name)?.count||0;
+  return '<section class="bank-section-group" data-section-group="'+escapeHtml(g.section.name)+'"><header class="bank-section-heading"><div><div class="bank-section-kicker">SECTION '+g.section.number+'</div><h3>'+escapeHtml(g.section.name)+'</h3><p>'+escapeHtml(g.section.description)+'</p></div><span class="bank-section-count">'+total+' questions</span></header><div class="bank-section-list">'+g.items.map(cardHtml).join('')+'</div></section>';
+ }).join(''):'<div class="empty"><b>No questions match those filters.</b>Clear one or more filters to see more of the bank.</div>';
+ $('pagination').innerHTML=arr.length?'<button class="btn small" '+(page<=1?'disabled':'')+' id="prevPage">← Previous</button><span>Page '+page+' of '+maxPage+' · '+arr.length+' questions</span><button class="btn small" '+(page>=maxPage?'disabled':'')+' id="nextPage">Next →</button>':'';
+ const prev=$('prevPage'),next=$('nextPage');
+ if(prev)prev.onclick=()=>{page--;renderBank();window.scrollTo({top:0,behavior:'smooth'});};
+ if(next)next.onclick=()=>{page++;renderBank();window.scrollTo({top:0,behavior:'smooth'});};
+}
 function javaSolutionsFor(q){
  const t=((q.pattern||'')+' '+(q.question||'')).toLowerCase();
  const A=(title,kind,idea,code,time,space,note='')=>({title,kind,idea,code,time,space,note});
