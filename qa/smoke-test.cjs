@@ -157,35 +157,34 @@ const expected = 342;
       target: link.target
     })));
     assert.equal(practiceTargets.length, 3, 'LeetCode, GFG and InterviewBit destinations');
-    assert.ok(practiceTargets.every(link => link.target === '_self'), 'practice links use current-tab navigation');
+    assert.ok(practiceTargets.every(link => link.target === '_blank'), 'practice links open in a separate tab');
     assert.match(practiceTargets[0].href, /^https:\/\/leetcode\.com\/problems\/kth-largest-element-in-an-array\//);
     assert.equal(new URL(practiceTargets[1].href).hostname, 'www.geeksforgeeks.org');
     assert.match(practiceTargets[1].href, /kth-largest-element-in-an-array/);
     assert.equal(new URL(practiceTargets[2].href).hostname, 'www.interviewbit.com');
     assert.match(practiceTargets[2].href, /kth-largest-element-of-array/);
 
-    await page.route('https://leetcode.com/**', route => route.fulfill({
+    await page.context().route('https://leetcode.com/**', route => route.fulfill({
       status: 200, contentType: 'text/html', body: '<title>LeetCode destination test</title>'
     }));
-    await Promise.all([
-      page.waitForURL(url => url.hostname === 'leetcode.com', { timeout: 15000 }),
+    const [leetcodeTab] = await Promise.all([
+      page.context().waitForEvent('page'),
       practiceLinks.nth(0).click()
     ]);
-    assert.match(page.url(), /^https:\/\/leetcode\.com\/problems\//, 'LeetCode link navigates away from the app');
+    await leetcodeTab.waitForLoadState('domcontentloaded');
+    assert.match(leetcodeTab.url(), /^https:\/\/leetcode\.com\/problems\//, 'LeetCode opens the actual problem in a new tab');
+    await leetcodeTab.close();
 
-    await page.goto(base, { waitUntil: 'networkidle' });
-    await page.locator('[data-view="bank"]').first().click();
-    await page.locator('#globalSearch').fill('Q161');
-    const gfgLink = page.locator('#card-Q161 .practice-links a[data-practice-link]').nth(1);
-    await gfgLink.waitFor({ state: 'visible' });
-    await page.route('https://www.geeksforgeeks.org/**', route => route.fulfill({
+    await page.context().route('https://www.geeksforgeeks.org/**', route => route.fulfill({
       status: 200, contentType: 'text/html', body: '<title>GeeksforGeeks destination test</title>'
     }));
-    await Promise.all([
-      page.waitForURL(url => url.hostname === 'www.geeksforgeeks.org', { timeout: 15000 }),
-      gfgLink.click()
+    const [gfgTab] = await Promise.all([
+      page.context().waitForEvent('page'),
+      practiceLinks.nth(1).click()
     ]);
-    assert.match(page.url(), /^https:\/\/www\.geeksforgeeks\.org\//, 'GFG link navigates away from the app');
+    await gfgTab.waitForLoadState('domcontentloaded');
+    assert.match(gfgTab.url(), /^https:\/\/www\.geeksforgeeks\.org\//, 'GFG opens its problem page in a new tab');
+    await gfgTab.close();
 
     await page.goto(base, { waitUntil: 'networkidle' });
     await page.setViewportSize({ width: 390, height: 844 });
