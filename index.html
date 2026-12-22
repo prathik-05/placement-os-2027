@@ -437,11 +437,37 @@ function directProblemFor(q){
  const found=maps.find(([re])=>re.test(t));
  return found?{url:found[1],label:'LeetCode · '+found[2],exact:false}:null;
 }
+function extraProblemLinks(q){
+ const t=((q.pattern||'')+' '+(q.question||'')).toLowerCase();
+ if(/kth largest element|kth largest/.test(t))return [
+  {url:'https://www.geeksforgeeks.org/dsa/kth-largest-element-in-an-array/',label:'GeeksforGeeks · Kth Largest'},
+  {url:'https://www.interviewbit.com/blog/kth-largest-element-of-array/',label:'InterviewBit · Kth Largest'}
+ ];
+ if(/second largest/.test(t))return [
+  {url:'https://www.geeksforgeeks.org/problems/second-largest3735/1',label:'GeeksforGeeks · Second Largest'}
+ ];
+ if(/reverse a string|reverse string/.test(t))return [
+  {url:'https://www.geeksforgeeks.org/problems/reverse-a-string/1',label:'GeeksforGeeks · Reverse String'}
+ ];
+ if(/leaders in an array|leaders.*right smaller/.test(t))return [
+  {url:'https://www.geeksforgeeks.org/dsa/leaders-in-an-array/',label:'GeeksforGeeks · Leaders in an Array'}
+ ];
+ return [];
+}
 function practiceLinksHtml(q){
  const links=[],match=directProblemFor(q);
- if(match)links.push('<a class="practice-link primary" data-practice-link href="'+escapeHtml(match.url)+'" target="_self" rel="noopener noreferrer">'+escapeHtml(match.label)+' '+(match.exact?'↗':'· similar ↗')+'</a>');
- if(q.url&&(!match||q.url!==match.url))links.push('<a class="practice-link secondary" data-source-link href="'+escapeHtml(q.url)+'" target="_blank" rel="noopener noreferrer">Original report ↗</a>');
- if(!match&&!q.url)links.push('<span class="source-missing">No verified problem link</span>');
+ const used=new Set();
+ if(match){
+  used.add(match.url);
+  links.push('<a class="practice-link primary" data-practice-link href="'+escapeHtml(match.url)+'" target="_self" rel="noopener noreferrer">'+escapeHtml(match.label)+' '+(match.exact?'↗':'· similar ↗')+'</a>');
+ }
+ for(const item of extraProblemLinks(q)){
+  if(used.has(item.url))continue;
+  used.add(item.url);
+  links.push('<a class="practice-link secondary" data-practice-link href="'+escapeHtml(item.url)+'" target="_self" rel="noopener noreferrer">'+escapeHtml(item.label)+' ↗</a>');
+ }
+ if(q.url&&(!match||q.url!==match.url))links.push('<a class="practice-link secondary" data-source-link href="'+escapeHtml(q.url)+'" target="_blank" rel="noopener noreferrer">Original company report ↗</a>');
+ if(!match&&!links.length&&!q.url)links.push('<span class="source-missing">No verified external problem link</span>');
  return '<div class="practice-links">'+links.join('')+'</div>';
 }
 function renderBank(){
