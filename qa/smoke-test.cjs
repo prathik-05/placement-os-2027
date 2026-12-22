@@ -94,7 +94,7 @@ const expected = 342;
     const roundOptions = await page.locator('#filterRound option').evaluateAll(xs => xs.slice(1).map(x => x.value));
     assert.deepEqual(roundOptions, expectedRounds, 'round-first classification');
     const roundChips = await page.locator('#bankSectionIndex [data-bank-round-filter]').evaluateAll(xs => xs.map(x => x.getAttribute('data-bank-round-filter')));
-    assert.deepEqual(roundChips, ['', ...expectedRounds.filter(name => roundOptions.includes(name))], 'round quick navigation');
+    assert.deepEqual(roundChips, ['', ...expectedRounds.filter(name => roundCounts[name] > 0)], 'round quick navigation');
     const roundCounts = await page.evaluate(() => Object.fromEntries(
       ROUND_SECTIONS.map(round => [round, QUESTIONS.filter(q => roundCategory(q) === round).length])
     ));
