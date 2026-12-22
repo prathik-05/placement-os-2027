@@ -346,6 +346,7 @@ function displayQuestionTitle(q){
  return p.replace(/^(arrays?|strings?|graphs?|greedy|linked[\s-]?lists?|trees?|heaps?|sorting|searching|math|dynamic programming|sliding window|sql|dbms|stack|queue|bit manipulation)\s*[+/:]\s*/i,'').trim()||'Coding question';
 }
 function questionIsIncomplete(q){
+ if(q.id==='Q342') return true;
  return /statement (?:is )?(?:not given|not stated|not specified|unclear|partly visible)|full statement (?:was )?not|not disclosed|not recalled|problem (?:is )?(?:not specified|not stated)|wording not available|exact problem (?:is )?(?:unknown|not stated)/i.test(String(q.question||'')+' '+String(q.pattern||''));
 }
 function trackerEntryFor(q){return TRACKER_ENTRIES.find(x=>x.questionId===q.id)||null;}
@@ -489,6 +490,7 @@ function renderBank(){
  if(next)next.onclick=()=>{page++;renderBank();window.scrollTo({top:0,behavior:'smooth'});};
 }
 function javaSolutionsFor(q){
+ if(q.id==='Q342') return null; // partial recall: operation rules are missing, so no judge-ready code is safe
  const t=((q.pattern||'')+' '+(q.question||'')).toLowerCase();
  const A=(title,kind,idea,code,time,space,note='')=>({title,kind,idea,code,time,space,note});
  // Additional 2026 candidate-reported prompts. Keep implementations keyed by ID so a
