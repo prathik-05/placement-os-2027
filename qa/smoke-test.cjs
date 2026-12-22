@@ -127,6 +127,7 @@ const expectedMinimum = 330;
     assert.ok(await page.locator('#companyGrid .company-card').count() > 0, 'company search returns matching company');
     assert.ok(await page.locator('#companyGrid').innerText().then(t => t.includes('candidate-reported') && t.includes('practice-only')), 'company cards distinguish reported and practice questions');
     await page.locator('#companySearch').fill('');
+    await page.locator('[data-view="bank"]').first().click();
 
     await page.locator('#filterSection').selectOption('');
     await page.locator('#filterRound').selectOption('Paper-Based Coding Round');
