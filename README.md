@@ -1,6 +1,6 @@
 # Placement OS — 2027
 
-A simple, question-first placement preparation site for coding rounds and technical interviews. The default landing page is the question bank, with direct subject navigation, a source checklist, company filters and anonymous guest progress.
+A simple, question-first placement preparation site for coding rounds and technical interviews. The default landing page is the question bank, organized by placement round first and subject/topic second, with direct subject navigation, a source checklist, company filters and anonymous guest progress.
 
 ## Question bank and source coverage
 
@@ -18,8 +18,25 @@ A simple, question-first placement preparation site for coding rounds and techni
 5. **Aptitude** — a dedicated section is present, but the imported source set currently contains no aptitude question records. It is intentionally empty rather than populated with invented questions.
 6. **Puzzles & Game Logic** — logic puzzles and game-theory questions.
 
-Questions are grouped by topic inside each section. The problem title is visible in the list; opening **Show answer** reveals the full saved statement, approach, available Java/SQL implementation and complexity. Where an exact source statement is unavailable, the answer panel says so.
+### Round-first organization
 
+The question bank is ordered by the stage where the question was reported or is intended for practice:
+
+1. **Online Assessment** — online coding tests and supervised online assessments.
+2. **Paper-Based Coding Round** — offline paper-and-pen DSA questions and pseudocode exercises.
+3. **Technical / Coding Assessment** — in-person, debugging, supervised and AI-assisted coding assessments.
+4. **Technical Interview · DSA / Coding** — DSA questions reported in technical panels, interviews or live-coding discussions.
+5. **Technical Interview · Core CS / SQL / DBMS** — SQL, DBMS, OOP, operating systems, networking and other technical discussion questions.
+6. **Practice Bank · Not a confirmed interview round** — curated company preparation and practice-only material, clearly separated from candidate-reported questions.
+7. **Round Not Specified · Verify Source** — records whose available source does not identify the round clearly.
+
+The same round categories appear as quick filters. Within each round, questions are grouped by subject and topic. A round label is a classification of the available source wording, not a guarantee that every company uses the same process.
+
+### LeetCode-style question view
+
+Each question opens into a structured problem view with the saved problem statement, company/round/subject context, examples and constraints only when those fields exist in the source data, followed by the approach, available Java/SQL solution and time/space complexity. Missing examples or constraints are not invented.
+
+External practice links distinguish direct problem links from similar-practice matches. A similar LeetCode or GeeksforGeeks problem is not labelled as the exact company interview question. Original company reports remain separately linked.
 ## Practice and source checklist
 
 - **Start attempt** increments the attempt count, records the last-practised date and moves an unstarted/review item to In Progress.
