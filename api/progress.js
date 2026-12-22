@@ -1,7 +1,7 @@
 import { get, put } from '@vercel/blob';
 
 const ALLOWED_STATUS = new Set(['Not Started', 'In Progress', 'Completed', 'Review']);
-const MAX_BODY_BYTES = 256 * 1024;
+const MAX_BODY_BYTES = 512 * 1024;
 
 function send(res, status, payload) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
@@ -28,7 +28,7 @@ function sanitizeState(input) {
     const status = ALLOWED_STATUS.has(item.status) ? item.status : 'Not Started';
     progress[id] = {
       status,
-      notes: typeof item.notes === 'string' ? item.notes.slice(0, 2000) : '',
+      notes: typeof item.notes === 'string' ? item.notes.slice(0, 1000) : '',
       confidence: Math.max(0, Math.min(5, Number(item.confidence) || 0)),
       solvedSolo: item.solvedSolo === true,
       nextReview: safeDate(item.nextReview),
@@ -64,13 +64,13 @@ function requestGuestId(req) {
       return null;
     }
   }
-  const id = req.method === 'GET' ? req.query?.guestId : req.body?.guestId;
+  const id = req.body?.guestId;
   return validGuestId(id) ? id : null;
 }
 
 export const config = {
   api: {
-    bodyParser: { sizeLimit: '256kb' }
+    bodyParser: { sizeLimit: '512kb' }
   }
 };
 
@@ -81,7 +81,7 @@ export default async function handler(req, res) {
   const pathname = 'guest-progress/' + guestId + '.json';
 
   try {
-    if (req.method === 'GET') {
+    if (req.method === 'POST') {
       const file = await get(pathname, { access: 'private' });
       if (!file || file.statusCode !== 200 || !file.stream) {
         return send(res, 200, { state: null });
@@ -108,7 +108,7 @@ export default async function handler(req, res) {
       return send(res, 200, { ok: true, updatedAt: new Date().toISOString() });
     }
 
-    res.setHeader('Allow', 'GET, PUT');
+    res.setHeader('Allow', 'POST, PUT');
     return send(res, 405, { error: 'Method not allowed.' });
   } catch (error) {
     console.error('Guest progress API error:', error);
