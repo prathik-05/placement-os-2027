@@ -723,7 +723,9 @@ function looksLikeConceptPattern(value){
  const text=String(value||'').trim();
  return /^(?:arrays?|strings?|graphs?|greedy|linked[\s-]?lists?|trees?|heaps?|sorting|searching|binary search|math|dynamic programming|sliding window|two pointers?|sql|dbms|stack|queue|bit manipulation|hash(?:ing)?|trie|matrix|algorithms?|number theory|arraylist|parsing|java|operating systems|html|css|javascript|unknown(?: function-based coding)?|data structures?)(?:\s*(?:[+\/&].*)?)?$/i.test(text)
   || /^(?:array|arrays|string|strings|graph|graphs|linked list|tree|trees|stack|queue|heap|hashing|greedy|sorting|searching|binary search|dynamic programming|sliding window|two pointers|bit manipulation|matrix|number theory)\s*[+/:]/i.test(text)
-  || /\b(?:array|string|graph|prefix|suffix)\s+problem\b/i.test(text);
+  || /\b(?:array|string|graph|prefix|suffix)\s+problem\b/i.test(text)
+  || /^(?:frequency counting|array traversal|array scan|string scan|string matching|matrix traversal|grid movement|heap\s*\/|dp\s*[+\/]|bit manipulation\s*[+\/])/i.test(text)
+  || /[+]|\s\/\s/.test(text);
 }
 function titleCaseProblem(value){
  const keepUpper=new Set(['SQL','DP','XOR','GCD','LCM','BST','BFS','DFS','CPU','OOP','HTML','CSS','API','URL','DOM']);
