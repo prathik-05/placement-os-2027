@@ -167,6 +167,13 @@ const expectedMinimum = 330;
     await page.locator('#filterCompany').selectOption('Accenture');
     assert.ok(await page.locator('#questionList .question-card').count() > 0, 'company filter');
     await page.locator('#clearFiltersBtn').click();
+    await page.locator('#globalSearch').fill('Q171');
+    const sampleCard = page.locator('#card-Q171');
+    await sampleCard.locator('[data-solution="Q171"]').click();
+    assert.ok(await page.locator('#solution-Q171 .problem-io-card').count() >= 2, 'sample input and output blocks render');
+    assert.ok(await page.locator('#solution-Q171 .problem-io-card').nth(0).innerText().then(x => x.includes('[1,2,3,4]')), 'sample input is extracted from the source prompt');
+    assert.ok(await page.locator('#solution-Q171 .problem-io-card').nth(1).innerText().then(x => x.includes('[24,12,8,6]')), 'sample output is extracted from the source prompt');
+    await page.locator('#clearFiltersBtn').click();
 
     // Practice attempts update progress immediately and sync to the guest's cloud record.
     await page.locator('#globalSearch').fill('Q001');
