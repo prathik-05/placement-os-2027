@@ -388,6 +388,25 @@ a,.source-link,.details-toggle{color:var(--accent2)!important}
 .log-table th{color:var(--muted)!important}.log-table td{color:#c3d0d8!important}.outcome{background:rgba(105,224,192,.12)!important;color:var(--accent2)!important}.toast{background:#d9ffc1!important;color:#172311!important;border:0!important}.source-check input,.inline-check input{accent-color:var(--accent)!important}.tracker-card.reviewed{border-color:rgba(184,243,107,.3)!important}
 @media(max-width:760px){.sidebar{background:#0c151e!important;box-shadow:0 14px 40px rgba(0,0,0,.5)!important}}
 
+
+/* Readability and contrast refinements */
+.practice-links{background:#0c1721!important;border:1px solid #263846!important;border-radius:11px!important}
+.practice-link{font-size:11px!important;font-weight:750!important;line-height:1.35!important;min-height:32px!important;transition:background .15s,border-color .15s,color .15s!important}
+.practice-link.primary{background:#17372f!important;color:#aaf1d4!important;border:1px solid #34745f!important;box-shadow:none!important}
+.practice-link.primary:hover{background:#20483d!important;color:#d5ffed!important;border-color:#59a98a!important}
+.practice-link.secondary{background:#142431!important;color:#d2e2ea!important;border:1px solid #344b59!important}
+.practice-link.secondary:hover{background:#1b3342!important;color:#ffffff!important;border-color:#5a8193!important}
+.practice-link:focus-visible,.radar-details summary:focus-visible,.btn:focus-visible{outline:2px solid #69e0c0!important;outline-offset:2px!important}
+.filter-panel .select{min-height:40px!important}
+.loading-state{padding:34px 18px;text-align:center;color:var(--muted)!important;border:1px dashed var(--line);border-radius:14px;background:#101923!important}
+.radar-card{gap:8px!important}
+.radar-line{font-size:12px!important;line-height:1.55!important;margin:0!important;color:#c5d3db!important}
+.radar-line b{color:var(--accent)!important;margin-right:4px}
+.radar-line a{color:#83e8ce!important;text-decoration:underline;text-underline-offset:2px}
+.radar-details{margin-top:4px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted)!important}
+.radar-details summary{cursor:pointer;color:var(--accent2)!important;font-size:11px;font-weight:800;list-style-position:inside}
+.radar-details p{margin:8px 0;color:var(--muted)!important}
+.radar-details .btn{margin-top:2px}
 </style>
 </head>
 <body>
@@ -396,7 +415,7 @@ a,.source-link,.details-toggle{color:var(--accent2)!important}
   <div class="brand"><div class="brand-mark">P</div><div><div class="brand-title">PLACEMENT OS</div><div class="brand-sub">DSA command center · 2027</div></div></div>
   <div><div class="nav-label">Prepare</div><nav class="nav">
     <button class="nav-btn" data-view="dashboard"><span class="nav-icon">◫</span> Overview</button>
-    <button class="nav-btn active" data-view="bank" data-section=""><span class="nav-icon">☷</span> All questions <span class="nav-count" id="navTotal">342</span></button>
+    <button class="nav-btn active" data-view="bank" data-section=""><span class="nav-icon">☷</span> All questions <span class="nav-count" id="navTotal">—</span></button>
     <button class="nav-btn section-link" data-view="bank" data-section="Coding & DSA"><span class="nav-icon">⌘</span> Coding & DSA <span class="nav-count" id="navCodingCount">—</span></button>
     <button class="nav-btn section-link" data-view="bank" data-section="SQL"><span class="nav-icon">▤</span> SQL <span class="nav-count" id="navSqlCount">—</span></button>
     <button class="nav-btn section-link" data-view="bank" data-section="DBMS"><span class="nav-icon">▦</span> DBMS <span class="nav-count" id="navDbmsCount">—</span></button>
@@ -406,14 +425,15 @@ a,.source-link,.details-toggle{color:var(--accent2)!important}
     <button class="nav-btn" data-view="tracker"><span class="nav-icon">☑</span> Source checklist <span class="nav-count">184</span></button>
     <button class="nav-btn" data-view="roadmap"><span class="nav-icon">↗</span> DSA roadmap</button>
     <button class="nav-btn" data-view="companies"><span class="nav-icon">◉</span> Companies</button>
+    <button class="nav-btn" data-view="trends"><span class="nav-icon">⌁</span> Company Radar</button>
   </nav></div>
   <div class="sidebar-bottom"><div class="local-card"><div class="local-title"><span class="local-dot"></span>Anonymous guest profile</div><div class="guest-meta" id="guestStatus">Creating your private guest profile…</div><div class="guest-sync" id="syncStatus">Connecting progress storage…</div></div><div class="side-foot">2027 BATCH · PLACEMENT PREP<br>Progress is private to this guest profile</div></div>
 </aside>
 <main class="main">
-<header class="topbar"><div><div class="eyebrow" id="eyebrow">SEARCH · SOLVE · REVIEW</div><h1 class="page-title" id="pageTitle">Question bank</h1><div class="page-sub" id="pageSub">Browse all 342 questions by subject, company, priority and evidence.</div></div><div class="top-actions"><button class="btn ghost mobile-menu" id="menuBtn">☰ Menu</button><div class="search-wrap"><span>⌕</span><input class="search" id="globalSearch" type="search" placeholder="Search questions, topics, IDs…" autocomplete="off"></div><button class="btn primary" id="startFocusBtn">▶ Start practice</button></div></header>
+<header class="topbar"><div><div class="eyebrow" id="eyebrow">SEARCH · SOLVE · REVIEW</div><h1 class="page-title" id="pageTitle">Placement questions for 2027</h1><div class="page-sub" id="pageSub">Loading the question bank…</div></div><div class="top-actions"><button class="btn ghost mobile-menu" id="menuBtn">☰ Menu</button><div class="search-wrap"><span>⌕</span><input class="search" id="globalSearch" type="search" placeholder="Search problem titles, concepts, companies…" autocomplete="off"></div><button class="btn primary" id="startFocusBtn">▶ Start practice</button></div></header>
 <section class="view" id="view-dashboard">
   <div class="grid stats">
-    <div class="stat"><div class="stat-top">Question bank <span class="stat-ico">☷</span></div><div class="stat-num" id="statTotal">331</div><div class="stat-foot">Across interview and practice topics</div></div>
+    <div class="stat"><div class="stat-top">Question bank <span class="stat-ico">☷</span></div><div class="stat-num" id="statTotal">—</div><div class="stat-foot">Across interview and practice topics</div></div>
     <div class="stat"><div class="stat-top">Completed <span class="stat-ico">✓</span></div><div class="stat-num" id="statDone">0</div><div class="stat-foot"><b id="statDonePct">0%</b> of all questions mastered</div></div>
     <div class="stat"><div class="stat-top">In progress <span class="stat-ico">◔</span></div><div class="stat-num" id="statProgress">0</div><div class="stat-foot">Questions currently being learned</div></div>
     <div class="stat"><div class="stat-top">Review queue <span class="stat-ico">↻</span></div><div class="stat-num" id="statReview">0</div><div class="stat-foot">Problems to revisit and retain</div></div>
@@ -436,18 +456,18 @@ a,.source-link,.details-toggle{color:var(--accent2)!important}
   <div class="focus-mode" id="focusBanner"><div><div class="kicker">Practice session</div><h3 id="focusTitle">Choose your next question</h3><p id="focusText">Prioritize P1 questions with strong evidence, then revisit any question flagged for review.</p></div><button class="btn primary" id="nextQuestionBtn">Pick next question →</button></div>
   
   <div class="bank-section-index" id="bankSectionIndex" aria-label="Quick subject navigation"></div>
-  <div class="filter-panel"><select class="select" id="filterSection"><option value="">All subject sections</option></select><select class="select" id="filterCompany"><option value="">All companies</option></select><select class="select" id="filterPattern"><option value="">All DSA patterns</option></select><select class="select" id="filterRound"><option value="">All placement rounds</option></select><select class="select" id="filterPriority"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option></select><select class="select" id="filterStatus"><option value="">All statuses</option><option>Not Started</option><option>In Progress</option><option>Completed</option><option>Review</option></select><select class="select" id="filterEvidence"><option value="">All evidence types</option><option value="recent">Candidate-reported</option><option value="practice">Practice only</option><option value="weak">Partial / weak detail</option></select><select class="select" id="sortOrder"><option value="section">Sort: Subject sections</option><option value="priority">Sort: Priority within sections</option><option value="id">Sort: Question ID within sections</option><option value="minutes">Sort: Time estimate within sections</option><option value="company">Sort: Company within sections</option></select><button class="btn small" id="clearFiltersBtn">Clear filters</button><span class="filter-count" id="filterCount">342 results</span></div>
-  <div class="question-table-head"><span>Q.No</span><span>Question</span><span>Approach</span><span>Companies</span></div><div class="bank-list" id="questionList"></div><div class="pagination" id="pagination"></div>
+  <div class="filter-panel"><select class="select" id="filterSection"><option value="">All subject sections</option></select><select class="select" id="filterCompany"><option value="">All companies</option></select><select class="select" id="filterPattern"><option value="">All concepts</option></select><select class="select" id="filterRound"><option value="">All placement rounds</option></select><select class="select" id="filterPriority"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option></select><select class="select" id="filterStatus"><option value="">All statuses</option><option>Not Started</option><option>In Progress</option><option>Completed</option><option>Review</option></select><select class="select" id="filterEvidence"><option value="">All evidence types</option><option value="recent">Candidate-reported</option><option value="practice">Practice only</option><option value="weak">Partial / weak detail</option></select><select class="select" id="sortOrder"><option value="section">Sort: Subject sections</option><option value="priority">Sort: Priority within sections</option><option value="id">Sort: Question ID within sections</option><option value="minutes">Sort: Time estimate within sections</option><option value="company">Sort: Company within sections</option></select><button class="btn small" id="clearFiltersBtn">Clear filters</button><span class="filter-count" id="filterCount">Loading questions…</span></div>
+  <div class="question-table-head"><span>Q.No</span><span>Question</span><span>Approach</span><span>Companies</span></div><div class="bank-list" id="questionList"><div class="loading-state">Loading questions…</div></div><div class="pagination" id="pagination"></div>
 </section>
 
 <section class="view" id="view-tracker">
- <div class="view-heading"><div><h2>Source tracker audit</h2><p>Cross-reference all 184 entries from the uploaded DSA Prep Tracker PDF and TXT against the Placement OS question bank. Filter by company, topic or coverage status.</p></div><span class="pill good">PDF + TXT IMPORTED</span></div>
+ <div class="view-heading"><div><h2>Source coverage</h2><p>Compare the 2027 DSA preparation tracker with the question bank. Each entry shows its source, company, round and mapping status.</p></div></div>
  <div class="grid stats tracker-stats">
-  <div class="stat"><div class="stat-top">Source entries</div><div class="stat-num" id="trackerTotal">184</div><div class="stat-foot">From your uploaded tracker</div></div>
-  <div class="stat"><div class="stat-top">Already covered</div><div class="stat-num" id="trackerCovered">65</div><div class="stat-foot">Mapped to an existing question</div></div>
-  <div class="stat"><div class="stat-top">Added to question bank</div><div class="stat-num" id="trackerAdded">111</div><div class="stat-foot">85 missing + 26 related variants</div></div>
-  <div class="stat"><div class="stat-top">Non-coding / incomplete</div><div class="stat-num" id="trackerOther">7</div><div class="stat-foot">6 format notes + 1 lead without statement</div></div>
-  <div class="stat"><div class="stat-top">Duplicate report</div><div class="stat-num" id="trackerDuplicate">1</div><div class="stat-foot">Linked to an imported question</div></div>
+  <div class="stat"><div class="stat-top">Source entries</div><div class="stat-num" id="trackerTotal">—</div><div class="stat-foot" id="trackerSourceFoot">Checked against a 184-entry DSA tracker</div></div>
+  <div class="stat"><div class="stat-top">Already covered</div><div class="stat-num" id="trackerCovered">—</div><div class="stat-foot">Mapped to an existing question</div></div>
+  <div class="stat"><div class="stat-top">Added to question bank</div><div class="stat-num" id="trackerAdded">—</div><div class="stat-foot" id="trackerAddedFoot">Missing + related variants</div></div>
+  <div class="stat"><div class="stat-top">Non-coding / incomplete</div><div class="stat-num" id="trackerOther">—</div><div class="stat-foot">6 format notes + 1 lead without statement</div></div>
+  <div class="stat"><div class="stat-top">Duplicate report</div><div class="stat-num" id="trackerDuplicate">—</div><div class="stat-foot">Linked to an imported question</div></div>
   <div class="stat"><div class="stat-top">Source records checked</div><div class="stat-num" id="trackerChecked">0</div><div class="stat-foot">Your personal review checklist</div></div>
  </div>
  <div class="panel tracker-explainer"><b>How coverage is classified</b><p><b>Already covered</b> means an exact/strong equivalent was already in the bank. <b>Related variant added</b> means the source question is kept as a separate card because its constraints or wording differ. <b>Missing - added</b> means a new question card was created. The six format notes and one statement-less lead remain visible here but are not presented as solvable coding questions.</p><div class="answer-intuition"><b>Fast learning loop for every problem</b><p>1. Restate input, output and constraints. 2. Write a brute-force idea before optimising. 3. Identify the pattern and the state you must maintain (running maximum, frequency map, two pointers, queue, or DP state). 4. Dry-run a normal case and edge cases. 5. Code, then explain time and space complexity aloud. A focused 45-minute session: 5 min understand, 7 min brute force, 20 min code, 8 min test, 5 min explain.</p></div></div>
@@ -464,35 +484,58 @@ a,.source-link,.details-toggle{color:var(--accent2)!important}
 <section class="view" id="view-roadmap"><div class="view-heading"><div><h2>DSA roadmap</h2><p>Follow a practical topic order. This roadmap uses only questions already in the bank; missing coverage stays visible.</p></div><button class="btn" data-goto="bank">Open all questions →</button></div><div class="panel roadmap-intro"><div class="panel-title">Recommended learning order</div><div class="panel-sub">Complete fundamentals first, then move to advanced problem-solving. Completion updates from your question bank.</div></div><div class="roadmap-list" id="roadmapList"></div></section><section class="view" id="view-companies"><div class="view-heading"><div><h2>Company progress</h2><p>Track readiness for each target hiring track. Counts update as you complete questions.</p></div><button class="btn" data-goto="bank">Browse question bank →</button></div><div class="filter-panel company-filters"><input class="field" id="companySearch" type="search" placeholder="Find a company…"><span class="filter-count" id="companyCount"></span></div><div class="grid company-grid" id="companyGrid"></div><div class="panel section"><div class="panel-title">How to read this view</div><div class="panel-sub" style="line-height:1.8;margin-top:9px">Company-specific questions are grouped by their reported hiring track. The “Cross-company practice” set contains foundational DSA and technical questions that strengthen preparation across employers. Completing foundational practice does not mean a company's hiring assessment is covered.</div></div></section>
 <section class="view" id="view-analytics"><div class="view-heading"><div><h2>Topic analytics</h2><p>Find weak areas, revision gaps and topics with high unfinished volume.</p></div><button class="btn" data-goto="bank">Practice a topic →</button></div><div class="grid analytics-grid"><article class="panel"><div class="panel-head"><div><div class="panel-title">Completion by topic</div><div class="panel-sub">Completed questions / total questions.</div></div></div><div id="topicAnalytics"></div></article><article class="panel"><div class="panel-head"><div><div class="panel-title">Status distribution</div><div class="panel-sub">Your full question bank at a glance.</div></div></div><div id="statusAnalytics"></div></article><article class="panel"><div class="panel-head"><div><div class="panel-title">Evidence distribution</div><div class="panel-sub">Separate candidate reports from recommended practice.</div></div></div><div id="evidenceAnalytics"></div></article><article class="panel"><div class="panel-head"><div><div class="panel-title">Priority completion</div><div class="panel-sub">Finish P1 before spending too much time on low priority.</div></div></div><div id="priorityAnalytics"></div></article></div><div class="panel section"><div class="panel-title">Revision due</div><div class="panel-sub" style="margin-bottom:13px">Questions with a revision date today or earlier.</div><div class="queue" id="reviewDueList"></div></div></section>
 <section class="view" id="view-trends">
- <div class="view-heading"><div><h2>2026–27 Company Question Radar</h2><p>Refreshed 21 Dec 2026 from PrepInsta pages/videos and recent Reddit candidate reports. Company question sets vary by role, campus, test slot and hiring stage; treat these as leads to practise, not guaranteed repeats.</p></div><button class="btn primary" data-goto="bank">Open question bank →</button></div>
+ <div class="view-heading"><div><h2>2026–27 Company Question Radar</h2><p>Concise, source-linked snapshots of reported assessment formats and useful practice. Hiring rounds vary by role, campus and test slot; treat reports as leads, not guarantees.</p></div><button class="btn primary" data-goto="bank">Open question bank →</button></div>
  <div class="grid trend-stats">
-  <article class="stat"><div class="stat-top">Question bank</div><div class="stat-num" id="trendTotal">339</div><div class="stat-foot">Original 220 + 111 imported + 8 new sourced leads</div></article>
+  <article class="stat"><div class="stat-top">Question bank</div><div class="stat-num" id="trendTotal">—</div><div class="stat-foot" id="trendBreakdown">Loading source totals…</div></article>
   <article class="stat"><div class="stat-top">Evidence model</div><div class="stat-num">3 tiers</div><div class="stat-foot">Candidate report · partial recall · practice material</div></article>
-  <article class="stat"><div class="stat-top">Freshest source window</div><div class="stat-num">Dec 2026</div><div class="stat-foot">Most recent candidate reports located</div></article>
+  <article class="stat"><div class="stat-top">Freshest source window</div><div class="stat-num">Dec 2026</div><div class="stat-foot">Latest candidate reports in the current source set</div></article>
  </div>
  <div class="grid report-grid section">
-  <article class="panel report-card"><div class="report-top"><h3>Infosys · SP/DSE</h3><span class="pill good">DEC 2026 REPORTS</span></div><p>December Hyderabad reports describe Wingspan rounds with two coding choices, commonly asking candidates to solve one, then SQL and resume-led technical discussion. The newest 18 Dec report names a SQL task: top three salaries per department. Dec 3 reports include a parity-based array sum and a binary-string replacement prompt.</p><ul><li><b>Added:</b> top 3 salaries per department with DENSE_RANK (Q340; schema inferred).</li><li><b>Added:</b> parity prefix-maximum sum (Q341; inferred from sample) and binary-string task (Q342; incomplete constraint).</li><li><b>Already covered:</b> circular-neighbour XOR (Q332), one-swap matching pairs (Q336, partial comment), binary-label greedy pairing (Q001) and zero-sum odd-index pairs (Q175).</li></ul><div class="report-meta"><a href="https://www.reddit.com/r/infosys/comments/1ynx840/infosys_interview_experience_hyderabad_december/" target="_blank" rel="noopener noreferrer">18 Dec report ↗</a><a href="https://www.reddit.com/r/infosys/comments/1ybtbnv/infosys_interview_experience_need_clarity_on/" target="_blank" rel="noopener noreferrer">3 Dec detailed coding prompts ↗</a><a href="https://www.reddit.com/r/infosys/comments/1yasm8o/infosys_spdse_interview_experience_2_dec_2026/" target="_blank" rel="noopener noreferrer">2 Dec report ↗</a><a href="https://www.reddit.com/r/infosys/comments/1wt906d/infosys_interview_experience_l2_coding_sql_oops/" target="_blank" rel="noopener noreferrer">29 Sep XOR task ↗</a></div><button class="btn small" data-company-bank="Infosys">View Infosys bank →</button></article>
-  <article class="panel report-card"><div class="report-top"><h3>Accenture · ATE</h3><span class="pill good">DEC 2026 REPORT</span></div><p>A selected ATE candidate described a four-part online assessment: technical, coding, gamified and behavioural. Technical topics included pseudocode, Java/OOP, networking, OS and MS Office. Coding was split across DSA, SQL and JavaScript DOM work.</p><ul><li>DSA described as arrays, strings and easy DP; the candidate recalled a <b>House Robber variation</b> (Q339, exact variant unknown).</li><li>SQL involved joining multiple tables; front-end tasks involved fixing incomplete HTML/CSS/JavaScript.</li><li>Another candidate report describes a role-specific DSA + SQL + frontend OA.</li></ul><div class="report-meta"><a href="https://www.reddit.com/r/accenture_india/comments/1ycxyab/accenture_ate_my_interview_experience_preparation/" target="_blank" rel="noopener noreferrer">4 Dec ATE report ↗</a><a href="https://www.reddit.com/r/accenture_india/comments/1xd7rnf/got_placed_at_accenture_as_an_advanced_technology/" target="_blank" rel="noopener noreferrer">23 Oct ATE report ↗</a></div><button class="btn small" data-company-bank="Accenture">View Accenture bank →</button></article>
-  <article class="panel report-card"><div class="report-top"><h3>Capgemini · Exceller 2026–27</h3><span class="pill good">OCT 2026 REPORTS</span></div><p>Candidate reports describe a multi-stage assessment with AI literacy + technical MCQs, debugging, AI-assisted coding and cognitive/game modules. One Oct 5 report recalls RAG/GenAI, SQL joins, indexing/ranking/query optimization and DSA MCQs, then a queue/two-ended debugging task.</p><ul><li><b>Added:</b> minimum category replacements (Q333).</li><li><b>Added:</b> even-left / odd-right in-place partitioning (Q334).</li><li>Another 2027-batch report mentions an array-rotation debugging question.</li></ul><div class="report-meta"><a href="https://www.reddit.com/r/Capgemini_india/comments/1wy4f3a/capgemini_2026_placement_experience_5_oct_ai/" target="_blank" rel="noopener noreferrer">5 Oct detailed assessment ↗</a><a href="https://www.reddit.com/r/Capgemini_india/comments/1x73r2v/capgemini_on_campus_interview_experience/" target="_blank" rel="noopener noreferrer">On-campus even/odd question ↗</a><a href="https://www.reddit.com/r/Capgemini_india/comments/1x6kb5x/capgemini_2027_oncampus_drive_cleared_the_mcq/" target="_blank" rel="noopener noreferrer">14 Oct array-rotation report ↗</a></div><button class="btn small" data-company-bank="Capgemini">View Capgemini bank →</button></article>
-  <article class="panel report-card"><div class="report-top"><h3>Cognizant · GenC / GenC Next</h3><span class="pill b">MIXED RECENCY</span></div><p>A late-2026 GenC Next discussion mentions two coding questions plus backend/SQL discussion. A follow-up comment names second-highest salary using LINQ and removing duplicate elements in a sentence. A Jan 2026 Java-cluster report gives two fuller string tasks.</p><ul><li><b>Added:</b> remove duplicate words from a sentence (Q335; partial statement).</li><li><b>Added:</b> conditional sentence reconstruction (Q337) and longest vowel-starting even-length word (Q338; Jan 2026).</li><li><b>Already covered:</b> second-highest salary (Q322/Q323) and second-largest element (Q074).</li></ul><div class="report-meta"><a href="https://www.reddit.com/r/Cognizant_benchers/comments/1xmaz41/cognizant_digital_nurture_genc_genc_next/" target="_blank" rel="noopener noreferrer">Late-2026 GenC Next thread ↗</a><a href="https://www.reddit.com/r/Cognizant_benchers/comments/1qq783j/cognizant_coding_assessment_questions_java/" target="_blank" rel="noopener noreferrer">29 Jan 2026 Java questions ↗</a></div><button class="btn small" data-company-bank="Cognizant">View Cognizant bank →</button></article>
-  <article class="panel report-card"><div class="report-top"><h3>TCS · NQT / Digital</h3><span class="pill">PREP MATERIAL</span></div><p>PrepInsta's TCS NQT page is dated 8 Aug 2026 and describes two advanced coding questions in 90 minutes. Its sample list includes move-zeroes, bit toggling, Sunday counting and prefix-record counting. A verified PrepInsta video dated 13 Nov 2026 highlights reverse string, second-largest array value and first non-repeating character.</p><ul><li>These are useful practice signals; the material is not an employer-issued list of exact questions from a particular TCS drive.</li><li><b>Already mapped:</b> move-zeroes (Q177), bit toggling (Q178), Sunday count (Q179), prefix records (Q233), second-largest (Q074), reverse string (Q060), first non-repeating (Q170).</li></ul><div class="report-meta"><a href="https://prepinsta.com/tcs-nqt/placement-papers/coding-questions/" target="_blank" rel="noopener noreferrer">TCS NQT question collection ↗</a><a href="https://www.youtube.com/watch?v=6wffirbCICs" target="_blank" rel="noopener noreferrer">PrepInsta video · 13 Nov 2026 ↗</a></div><button class="btn small" data-company-bank="TCS">View TCS bank →</button></article>
-  <article class="panel report-card"><div class="report-top"><h3>Wipro · evidence gap</h3><span class="pill b">VERIFY</span></div><p>I did not find a sufficiently detailed recent 2026 first-person report with a complete Wipro coding prompt in this research pass. The PrepInsta Prime Reddit thread includes individual claims that company-specific patterns helped with Wipro preparation, but it does not establish a recent Wipro question.</p><ul><li>Keep the Wipro bank as practice coverage rather than calling its questions “recently asked”.</li><li>New Wipro-specific question cards should be added only when a concrete source and task statement are available.</li></ul><div class="report-meta"><a href="https://www.reddit.com/r/coursereviewsIndia/comments/1l0rp5k/im_looking_for_a_genuine_prepinsta_prime_review/" target="_blank" rel="noopener noreferrer">PrepInsta Prime discussion ↗</a></div><button class="btn small" data-company-bank="Wipro">View Wipro bank →</button></article>
+  <article class="panel report-card radar-card"><div class="report-top"><h3>Infosys · SP/DSE</h3><span class="pill good">DEC 2026 REPORTS</span></div>
+   <p class="radar-line"><b>Test:</b> Wingspan coding choices, followed by SQL and resume-led technical discussion in recent Hyderabad reports.</p>
+   <p class="radar-line"><b>Practise:</b> Top-three salaries by department, array/prefix tasks, binary-string changes and circular-array XOR.</p>
+   <p class="radar-line"><b>Sources:</b> <a href="https://www.reddit.com/r/infosys/comments/1ynx840/infosys_interview_experience_hyderabad_december/" target="_blank" rel="noopener noreferrer">18 Dec report</a> · <a href="https://www.reddit.com/r/infosys/comments/1ybtbnv/infosys_interview_experience_need_clarity_on/" target="_blank" rel="noopener noreferrer">3 Dec prompts</a> · <a href="https://www.reddit.com/r/infosys/comments/1yasm8o/infosys_spdse_interview_experience_2_dec_2026/" target="_blank" rel="noopener noreferrer">2 Dec report</a> · <a href="https://www.reddit.com/r/infosys/comments/1wt906d/infosys_interview_experience_l2_coding_sql_oops/" target="_blank" rel="noopener noreferrer">29 Sep report</a>.</p>
+   <details class="radar-details"><summary>Question mapping</summary><p>Q340 — Top three salaries per department (schema inferred); Q341 — parity prefix-maximum sum (inferred from sample); Q342 — binary-string task (incomplete prompt); Q332 — circular-neighbour XOR; Q001 — binary-category pairing; Q175 — zero-sum pairs with odd index sum.</p><button class="btn small" data-company-bank="Infosys">Open Infosys questions →</button></details>
+  </article>
+  <article class="panel report-card radar-card"><div class="report-top"><h3>Accenture · ATE</h3><span class="pill good">DEC 2026 REPORT</span></div>
+   <p class="radar-line"><b>Test:</b> A four-part online assessment: technical, coding, gamified and behavioural sections.</p>
+   <p class="radar-line"><b>Practise:</b> House Robber variation, SQL joins across multiple tables, and HTML/CSS/JavaScript debugging.</p>
+   <p class="radar-line"><b>Sources:</b> <a href="https://www.reddit.com/r/accenture_india/comments/1ycxyab/accenture_ate_my_interview_experience_preparation/" target="_blank" rel="noopener noreferrer">4 Dec ATE report</a> · <a href="https://www.reddit.com/r/accenture_india/comments/1xd7rnf/got_placed_at_accenture_as_an_advanced_technology/" target="_blank" rel="noopener noreferrer">23 Oct ATE report</a>.</p>
+   <details class="radar-details"><summary>Question mapping</summary><p>Q339 — House Robber variation; exact variant is unknown. SQL and front-end tasks are reported assessment topics, not invented prompt records.</p><button class="btn small" data-company-bank="Accenture">Open Accenture questions →</button></details>
+  </article>
+  <article class="panel report-card radar-card"><div class="report-top"><h3>Capgemini · Exceller</h3><span class="pill good">OCT 2026 REPORTS</span></div>
+   <p class="radar-line"><b>Test:</b> Multi-stage assessment with technical/AI MCQs, debugging, AI-assisted coding and cognitive/game modules.</p>
+   <p class="radar-line"><b>Practise:</b> Category replacements, even/odd in-place partitioning, array rotation, SQL and RAG/GenAI fundamentals.</p>
+   <p class="radar-line"><b>Sources:</b> <a href="https://www.reddit.com/r/Capgemini_india/comments/1wy4f3a/capgemini_2026_placement_experience_5_oct_ai/" target="_blank" rel="noopener noreferrer">5 Oct assessment</a> · <a href="https://www.reddit.com/r/Capgemini_india/comments/1x73r2v/capgemini_on_campus_interview_experience/" target="_blank" rel="noopener noreferrer">On-campus report</a> · <a href="https://www.reddit.com/r/Capgemini_india/comments/1x6kb5x/capgemini_2027_oncampus_drive_cleared_the_mcq/" target="_blank" rel="noopener noreferrer">14 Oct rotation report</a>.</p>
+   <details class="radar-details"><summary>Question mapping</summary><p>Q333 — Minimum category replacements; Q334 — even-left/odd-right in-place partitioning. The reported array-rotation debugging task remains an unmapped source lead.</p><button class="btn small" data-company-bank="Capgemini">Open Capgemini questions →</button></details>
+  </article>
+  <article class="panel report-card radar-card"><div class="report-top"><h3>Cognizant · GenC / GenC Next</h3><span class="pill b">MIXED RECENCY</span></div>
+   <p class="radar-line"><b>Test:</b> Late-2026 GenC Next discussion mentions two coding questions and backend/SQL discussion; Jan 2026 report contains fuller string prompts.</p>
+   <p class="radar-line"><b>Practise:</b> Duplicate-word removal, sentence reconstruction, longest vowel-starting even-length word and second-highest salary.</p>
+   <p class="radar-line"><b>Sources:</b> <a href="https://www.reddit.com/r/Cognizant_benchers/comments/1xmaz41/cognizant_digital_nurture_genc_genc_next/" target="_blank" rel="noopener noreferrer">Late-2026 discussion</a> · <a href="https://www.reddit.com/r/Cognizant_benchers/comments/1qq783j/cognizant_coding_assessment_questions_java/" target="_blank" rel="noopener noreferrer">29 Jan 2026 coding report</a>.</p>
+   <details class="radar-details"><summary>Question mapping</summary><p>Q335 — Remove duplicate words; Q337 — conditional sentence reconstruction; Q338 — longest vowel-starting even-length word; Q322/Q323 — second-highest salary; Q074 — second-largest array element.</p><button class="btn small" data-company-bank="Cognizant">Open Cognizant questions →</button></details>
+  </article>
+  <article class="panel report-card radar-card"><div class="report-top"><h3>TCS · NQT / Digital</h3><span class="pill">PUBLISHER PRACTICE</span></div>
+   <p class="radar-line"><b>Test:</b> Publisher material describes two advanced coding questions in 90 minutes; this is practice guidance, not an employer-confirmed question list.</p>
+   <p class="radar-line"><b>Practise:</b> Move zeroes, bit toggling, Sunday counting, prefix records, second-largest value, reverse string and first non-repeating character.</p>
+   <p class="radar-line"><b>Sources:</b> <a href="https://prepinsta.com/tcs-nqt/placement-papers/coding-questions/" target="_blank" rel="noopener noreferrer">TCS NQT collection</a> · <a href="https://www.youtube.com/watch?v=6wffirbCICs" target="_blank" rel="noopener noreferrer">13 Nov 2026 video</a>.</p>
+   <details class="radar-details"><summary>Question mapping</summary><p>Q177 — Move zeroes; Q178 — bit toggling; Q179 — count Sundays; Q233 — prefix records; Q074 — second-largest element; Q060 — reverse string; Q170 — first non-repeating character.</p><button class="btn small" data-company-bank="TCS">Open TCS questions →</button></details>
+  </article>
+  <article class="panel report-card radar-card"><div class="report-top"><h3>Wipro</h3><span class="pill b">NO VERIFIED 2026 PROMPT</span></div>
+   <p class="radar-line"><b>Test:</b> No verified 2026 coding prompt with a complete first-person task statement is available in the current source set.</p>
+   <p class="radar-line"><b>Practise:</b> Use Wipro-tagged questions in this bank as preparation only; do not treat them as confirmed recent interview questions.</p>
+   <p class="radar-line"><b>Sources:</b> No recent complete first-person prompt is linked in the current set.</p>
+   <details class="radar-details"><summary>Question mapping</summary><p>The Wipro bank is practice coverage only. No recent 2026 prompt is presented as verified.</p><button class="btn small" data-company-bank="Wipro">Open Wipro practice bank →</button></details>
+  </article>
  </div>
- <article class="panel section"><div class="panel-head"><div><div class="panel-title">PrepInsta / PrepInsta Prime · Reddit review signal</div><div class="panel-sub">Small, anecdotal sample; not a representative product review.</div></div><span class="pill b">LOW CONFIDENCE</span></div>
-  <div class="trend-row"><div><b>What reviewers liked</b><p>One commenter said the aptitude and company-specific pattern material helped with TCS Digital and Infosys preparation; another described the company-specific material and resume guidance as useful.</p></div></div>
-  <div class="trend-row"><div><b>Main concern</b><p>The same DSA-confident commenter said the DSA material felt too basic for advanced preparation. Another commenter watching the Infosys 2026 material questioned whether older videos had kept pace with the changed pattern.</p></div></div>
-  <div class="trend-row"><div><b>Independent 2026 advice</b><p>A September 2026 placement-prep thread described PrepInsta as a decent starting point for aptitude and basics, but advised not relying on it alone and pairing it with deeper DSA practice.</p></div></div>
-  <div class="report-meta"><a href="https://www.reddit.com/r/coursereviewsIndia/comments/1l0rp5k/im_looking_for_a_genuine_prepinsta_prime_review/" target="_blank" rel="noopener noreferrer">Prime review thread ↗</a><a href="https://www.reddit.com/r/PlacementsPrep/comments/1l2b5wc/can_anyone_share_his_experience_with_prepinsta_as/" target="_blank" rel="noopener noreferrer">Platform discussion ↗</a><a href="https://www.reddit.com/r/PlacementsPrep/comments/1wle49p/placementdsa/" target="_blank" rel="noopener noreferrer">Sep 2026 preparation advice ↗</a></div>
-  <p class="meta-small">Practical reading: use PrepInsta for company-pattern orientation, aptitude and beginner/intermediate practice; cross-check old or undated examples and use LeetCode/NeetCode or equivalent for deeper DSA. Reddit comments are individual experiences, not proof of course quality or question repetition.</p>
- </article>
- <article class="panel section"><div class="panel-head"><div><div class="panel-title">How evidence is graded</div><div class="panel-sub">Every added question links back to its source in the question bank.</div></div></div>
+ <article class="panel section"><div class="panel-head"><div><div class="panel-title">How evidence is graded</div><div class="panel-sub">Every question links to its source where one is available.</div></div></div>
   <ul class="trend-sources">
    <li><b>Candidate-reported:</b> first-person experience with a reasonably complete task statement. Still anecdotal and specific to one role/campus/slot.</li>
    <li><b>Partial recall:</b> a short comment, incomplete prompt or a reported variation. The card explains what is assumed and avoids pretending the full task is known.</li>
-   <li><b>PrepInsta practice source:</b> a practice collection or publisher video, not an official employer question disclosure.</li>
-   <li><b>Historical sample caveat:</b> the PrepInsta Accenture page is headed “2026”, but multiple individual sample prompts on it are explicitly labelled as asked in Aug 2021/2022. Treat those as legacy practice, not as 2026 questions.</li>
+   <li><b>Publisher practice:</b> a practice collection or publisher video, not an official employer question disclosure.</li>
+   <li><b>Historical sample caveat:</b> publisher pages may include older examples. Check the date of each individual prompt before treating it as recent.</li>
   </ul>
-  <div class="report-meta"><a href="https://prepinsta.com/accenture/coding/" target="_blank" rel="noopener noreferrer">PrepInsta Accenture page — inspect dates on each prompt ↗</a><a href="https://prepinsta.com/tcs-nqt/placement-papers/coding-questions/" target="_blank" rel="noopener noreferrer">PrepInsta TCS NQT page ↗</a></div>
+  <div class="report-meta"><a href="https://prepinsta.com/accenture/coding/" target="_blank" rel="noopener noreferrer">Accenture practice collection</a><a href="https://prepinsta.com/tcs-nqt/placement-papers/coding-questions/" target="_blank" rel="noopener noreferrer">TCS NQT practice collection</a></div>
  </article>
 </section>
 </main></div>
@@ -562,28 +605,28 @@ function questionSection(q){
  return 'Coding & DSA';
 }
 function topicGroupLabel(q){
- const t=(q.topicGroup||'').toLowerCase(),content=((q.pattern||'')+' '+(q.question||'')).toLowerCase();
- if(/sprague.grundy|game theory/.test(content))return 'Game Theory';
- if(t.includes('array'))return 'Arrays';
- if(t.includes('string'))return 'Strings';
- if(t.includes('linked'))return 'Linked List';
- if(t.includes('tree'))return 'Trees';
- if(t.includes('graph'))return 'Graphs';
- if(t.includes('greedy'))return 'Greedy';
- if(t.includes('dynamic'))return 'Dynamic Programming';
- if(t.includes('sorting'))return 'Sorting & Searching';
- if(t.includes('heap')||t.includes('hash'))return 'Heaps & Hashing';
- if(t.includes('stack')||t.includes('queue'))return 'Stacks & Queues';
- if(t.includes('matrix'))return 'Matrix';
- if(t.includes('sliding'))return 'Sliding Window';
- if(t.includes('math')||t.includes('bit'))return 'Math & Bits';
- if(t.includes('sql'))return 'SQL';
- if(t.includes('dbms'))return 'DBMS';
- if(t.includes('core cs'))return 'Core CS';
- if(t.includes('puzzle'))return 'Puzzles';
- if(t.includes('aptitude'))return 'Aptitude';
- if(t.includes('other'))return 'Other / Mixed';
- return q.topicGroup||'Other';
+ const raw=[q.topicGroup,q.pattern,q.question].filter(Boolean).join(' ').toLowerCase();
+ const section=questionSection(q);
+ if(section!=='Coding & DSA')return section;
+ if(/dynamic programming|\bdp\b|memoization|tabulation/.test(raw))return 'DP';
+ if(/linked[\s-]?lists?/.test(raw))return 'Linked List';
+ if(/graphs?|\bbfs\b|\bdfs\b|dijkstra|shortest path|minimum spanning/.test(raw))return 'Graphs';
+ if(/trees?|trie|\bbst\b/.test(raw))return 'Trees & Tries';
+ if(/heap|priority[ -]?queue|quickselect/.test(raw))return 'Heaps';
+ if(/stack|queue|parentheses|monotonic/.test(raw))return 'Stacks & Queues';
+ if(/hash|frequency map|hash map|hashing/.test(raw))return 'Hashing';
+ if(/sliding[ -]?window|longest substring without repeating/.test(raw))return 'Sliding Window';
+ if(/two[ -]?pointers?|closest pair|pair sum/.test(raw))return 'Two Pointers';
+ if(/binary search|peak element|search in rotated/.test(raw))return 'Binary Search';
+ if(/backtracking|recursion/.test(raw))return 'Backtracking';
+ if(/greedy/.test(raw))return 'Greedy';
+ if(/sorting|merge sort/.test(raw))return 'Sorting';
+ if(/bit manipulation|bitwise|\bxor\b/.test(raw))return 'Bit Manipulation';
+ if(/string|substring|palindrome|anagram/.test(raw))return 'Strings';
+ if(/matrix|grid/.test(raw))return 'Matrix & Grid';
+ if(/array|subarray|prefix sum|suffix sum/.test(raw))return 'Arrays';
+ if(/math|number theory|prime|gcd|lcm/.test(raw))return 'Math';
+ return 'Other DSA';
 }
 function roundCategory(q){
  const t=String(q.round||'')+' '+String(trackerEntryFor(q)?.trackRound||'');
@@ -603,9 +646,11 @@ const ROUND_SECTIONS=[
 ];
 function sectionRank(q){return BANK_SECTIONS.findIndex(section=>section.name===questionSection(q));}
 function roundRank(q){return ROUND_SECTIONS.indexOf(roundCategory(q));}
-function roundSubjectLabel(q){const section=questionSection(q);return section==='Coding & DSA'?topicGroupLabel(q):section;}
+function roundSubjectLabel(q){return questionSection(q);}
 window.__PLACEMENT_QA__={
  questionCount:QUESTIONS.length,
+ originalCount:QUESTIONS.length-IMPORTED_TRACKER_QUESTIONS.length-EXTERNAL_RECENT_QUESTIONS.length,
+ importedTrackerCount:IMPORTED_TRACKER_QUESTIONS.length,
  externalRecentCount:EXTERNAL_RECENT_QUESTIONS.length,
  sectionCounts:Object.fromEntries(BANK_SECTIONS.map(section=>[section.name,QUESTIONS.filter(q=>questionSection(q)===section.name).length])),
  roundCounts:Object.fromEntries(ROUND_SECTIONS.map(round=>[round,QUESTIONS.filter(q=>roundCategory(q)===round).length]))
@@ -635,7 +680,7 @@ function getFiltered(){
   if(searchTerm&&!str.includes(searchTerm.toLowerCase()))return false;
   if($('filterSection')?.value&&questionSection(q)!==$('filterSection').value)return false;
   if($('filterCompany')?.value&&q.company!==$('filterCompany').value)return false;
-  if($('filterPattern')?.value&&q.pattern!==$('filterPattern').value)return false;
+  if($('filterPattern')?.value&&topicGroupLabel(q)!==$('filterPattern').value)return false;
   if($('filterRound')?.value&&roundCategory(q)!==$('filterRound').value)return false;
   if($('filterPriority')?.value&&q.priority!==$('filterPriority').value)return false;
   if($('filterStatus')?.value&&pr.status!==$('filterStatus').value)return false;
@@ -657,8 +702,10 @@ function getFiltered(){
  });
  return arr;
 }
-function fillFilters(){const sf=$('filterSection'),cf=$('filterCompany'),tf=$('filterPattern'),rf=$('filterRound');BANK_SECTIONS.forEach(v=>sf.add(new Option(v.name,v.name)));unique('company').forEach(v=>cf.add(new Option(v,v)));unique('pattern').forEach(v=>tf.add(new Option(v,v)));ROUND_SECTIONS.forEach(v=>rf.add(new Option(v,v)));}
-function updateCounters(){const c=counts(),d=c['Completed'],n=QUESTIONS.length,pr=c['In Progress'],r=c['Review'];$('statTotal').textContent=n;$('statDone').textContent=d;$('statProgress').textContent=pr;$('statReview').textContent=r;$('statDonePct').textContent=pct(d,n)+'%';$('mainPct').textContent=pct(d,n)+'%';$('mainDonut').style.setProperty('--p',pct(d,n)+'%');$('legendDone').textContent=d+' completed';$('legendProgress').textContent=pr+' in progress';$('legendReview').textContent=r+' review';$('navTotal').textContent=n;$('bankCompleteBadge').textContent=d+' completed';$('progressHeadline').textContent=d===0?'Your journey starts here.':d>=n?'Question bank completed.':(n-d)+' questions left to master.';$('progressMessage').textContent=d>=n?'Great work. Keep reviewing high-value questions and practise explaining the trade-offs.':d===0?'Pick one high-priority question and solve it without looking at the solution.':'You have completed '+d+' of '+n+' questions. Try to complete one more independently today.';$('bankCounts').textContent=d+' completed · '+(n-d)+' remaining';const navIds=['navCodingCount','navSqlCount','navDbmsCount','navCoreCount','navAptitudeCount','navPuzzleCount'];BANK_SECTIONS.forEach((section,i)=>{const el=$(navIds[i]);if(el)el.textContent=QUESTIONS.filter(q=>questionSection(q)===section.name).length});const checked=Object.values(state.trackerChecklist||{}).filter(x=>x&&x.done).length;if($('trackerChecked'))$('trackerChecked').textContent=checked;if($('recentPracticeList'))renderActivity();}
+function fillFilters(){const sf=$('filterSection'),cf=$('filterCompany'),tf=$('filterPattern'),rf=$('filterRound');BANK_SECTIONS.forEach(v=>sf.add(new Option(v.name,v.name)));unique('company').forEach(v=>cf.add(new Option(v,v)));[...new Set(QUESTIONS.map(topicGroupLabel))].sort((a,b)=>a.localeCompare(b)).forEach(v=>tf.add(new Option(v,v)));ROUND_SECTIONS.forEach(v=>rf.add(new Option(v,v)));}
+
+function updateCounters(){const c=counts(),d=c['Completed'],n=QUESTIONS.length,pr=c['In Progress'],r=c['Review'];$('statTotal').textContent=n;$('statDone').textContent=d;$('statProgress').textContent=pr;$('statReview').textContent=r;$('statDonePct').textContent=pct(d,n)+'%';$('mainPct').textContent=pct(d,n)+'%';$('mainDonut').style.setProperty('--p',pct(d,n)+'%');$('legendDone').textContent=d+' completed';$('legendProgress').textContent=pr+' in progress';$('legendReview').textContent=r+' review';$('navTotal').textContent=n;$('bankCompleteBadge').textContent=d+' completed';$('progressHeadline').textContent=d===0?'Your journey starts here.':d>=n?'Question bank completed.':(n-d)+' questions left to master.';$('progressMessage').textContent=d>=n?'Great work. Keep reviewing high-value questions and practise explaining the trade-offs.':d===0?'Pick one high-priority question and solve it without looking at the solution.':'You have completed '+d+' of '+n+' questions. Try to complete one more independently today.';$('bankCounts').textContent=d+' completed · '+(n-d)+' remaining';const navIds=['navCodingCount','navSqlCount','navDbmsCount','navCoreCount','navAptitudeCount','navPuzzleCount'];BANK_SECTIONS.forEach((section,i)=>{const el=$(navIds[i]);if(el)el.textContent=QUESTIONS.filter(q=>questionSection(q)===section.name).length});const checked=Object.values(state.trackerChecklist||{}).filter(x=>x&&x.done).length;if($('trackerChecked'))$('trackerChecked').textContent=checked;if($('recentPracticeList'))renderActivity();if(currentView==='bank'){$('pageTitle').textContent=n+' placement questions for 2027';$('pageSub').textContent='Real problem titles, searchable by company, round, evidence and concept. Each question is labelled by source reliability.'}}
+
 function barRows(containerId, groups, opts={}){const el=$(containerId);if(!el)return;el.innerHTML=groups.map(g=>{const pc=pct(g.done,g.total);return `<div class="bar-row"><div class="bar-label" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</div><div class="bar-bg"><div class="bar-fill" style="width:${pc}%"></div></div><div class="bar-count">${g.done}/${g.total}</div></div>`}).join('')||'<div class="empty">No data to display.</div>';}
 function renderTopicBars(){const groups=unique('topicGroup').map(name=>{const xs=QUESTIONS.filter(q=>q.topicGroup===name);return{name,total:xs.length,done:xs.filter(q=>p(q).status==='Completed').length}}).sort((a,b)=>pct(b.done,b.total)-pct(a.done,a.total)||b.total-a.total);barRows('topicBars',groups.slice(0,8));barRows('topicAnalytics',groups);}
 function renderCompanyBars(){const companies=unique('company').filter(n=>n!=='Cross-company practice');const groups=companies.map(name=>{const xs=QUESTIONS.filter(q=>q.company===name);return{name,total:xs.length,done:xs.filter(q=>p(q).status==='Completed').length}}).sort((a,b)=>b.total-a.total);barRows('companyBars',groups);}
@@ -673,15 +720,65 @@ function renderQueue(){
  }).join(''):'<div class="empty"><b>You completed every question.</b>Go back through questions marked for review.</div>';
 }
 function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
-function displayQuestionTitle(q){
- const p=String(q.pattern||'').trim();
- const tag=/^(arrays?|strings?|graphs?|greedy|linked[\s-]?lists?|trees?|heaps?|sorting|searching|math|dynamic programming|sliding window|sql|dbms|stack|queue|bit manipulation)\s*[+/:]/i;
- if(p&&!tag.test(p)&&!p.includes('+'))return p;
+function looksLikeConceptPattern(value){
+ const text=String(value||'').trim();
+ return /^(?:arrays?|strings?|graphs?|greedy|linked[\s-]?lists?|trees?|heaps?|sorting|searching|binary search|math|dynamic programming|sliding window|two pointers?|sql|dbms|stack|queue|bit manipulation|hash(?:ing)?|trie|matrix|algorithms?|number theory|arraylist|parsing|java|operating systems|html|css|javascript|unknown(?: function-based coding)?|data structures?)(?:\s*(?:[+\/&].*)?)?$/i.test(text)
+  || /^(?:array|arrays|string|strings|graph|graphs|linked list|tree|trees|stack|queue|heap|hashing|greedy|sorting|searching|binary search|dynamic programming|sliding window|two pointers|bit manipulation|matrix|number theory)\s*[+/:]/i.test(text)
+  || /\b(?:array|string|graph|prefix|suffix)\s+problem\b/i.test(text)
+  || /^(?:frequency counting|array traversal|array scan|string scan|string matching|matrix traversal|grid movement|heap\s*\/|dp\s*[+\/]|bit manipulation\s*[+\/])/i.test(text)
+  || /[+]|\s\/\s/.test(text);
+}
+function titleCaseProblem(value){
+ const keepUpper=new Set(['SQL','DP','XOR','GCD','LCM','BST','BFS','DFS','CPU','OOP','HTML','CSS','API','URL','DOM']);
+ const lower=new Set(['a','an','and','as','at','by','for','from','in','into','of','on','or','the','to','with','without']);
+ return String(value||'').trim().split(/\s+/).map((word,index)=>{
+  const clean=word.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'');
+  const upper=clean.toUpperCase();
+  if(keepUpper.has(upper))return word.replace(clean,upper);
+  if(index>0&&lower.has(clean.toLowerCase()))return word.toLowerCase();
+  return word.replace(clean,clean?clean[0].toUpperCase()+clean.slice(1).toLowerCase():clean);
+ }).join(' ');
+}
+function titleFromQuestionText(q){
  const raw=String(q.question||'').replace(/\s+/g,' ').trim();
- const vague=/statement (?:is )?(?:not given|not stated|not specified|unclear|partly visible)|full statement (?:was )?not|not disclosed|not recalled|problem (?:is )?(?:not specified|not stated)|wording not available/i.test(raw);
- if(!vague&&raw.length<100)return raw.replace(/[.;:]$/,'');
- if(!vague){const first=raw.split(/[.!?]/)[0].trim();if(first.length>=12&&first.length<100)return first;}
- return p.replace(/^(arrays?|strings?|graphs?|greedy|linked[\s-]?lists?|trees?|heaps?|sorting|searching|math|dynamic programming|sliding window|sql|dbms|stack|queue|bit manipulation)\s*[+/:]\s*/i,'').trim()||'Coding question';
+ const known=[
+  [/longest substring without repeating characters/i,'Longest Substring Without Repeating Characters'],
+  [/continuous subarray sum/i,'Continuous Subarray Sum'],
+  [/rotate (?:the )?array/i,'Rotate Array'],
+  [/maximum product subarray/i,'Maximum Product Subarray'],
+  [/product of array except self/i,'Product of Array Except Self'],
+  [/group anagrams/i,'Group Anagrams'],
+  [/arr\[j\]\s*%\s*arr\[i\]/i,'Maximum Distance Between Divisible Array Elements'],
+  [/negative edge weights/i,'Shortest Paths with Negative Edge Weights'],
+  [/volume levels/i,'Minimum Operations to Limit Adjacent Differences'],
+  [/binary categories/i,'Minimum-Cost Pairing Across Two Categories'],
+  [/merge sort on a linked list/i,'Merge Sort on a Linked List']
+ ];
+ for(const [re,title] of known)if(re.test(raw))return title;
+ const first=(raw.match(/^[\s\S]*?[.!?](?:\s|$)/)||[raw])[0].split(';')[0].replace(/[.!?]+$/,'').trim();
+ let task=first;
+ if(/^given\b/i.test(task)){
+  const action=task.match(/,\s*(?:find|ensure|count|return|compute|calculate|determine|identify|check|print|sort|reverse|detect|implement|write|select|form|transform|remove|move|make|convert|evaluate|compare)\b[\s\S]*$/i);
+  if(action)task=action[0].replace(/^,\s*/,'');
+ }
+ task=task.replace(/^write pseudocode to find\s+/i,'')
+  .replace(/^write code to find\s+/i,'')
+  .replace(/^(?:find|count|return|compute|calculate|determine|identify|check(?: whether| if)?|print)\s+(?:the|a|an)?\s*/i,'')
+  .replace(/^(?:the|a|an)\s+/i,'')
+  .replace(/\s+(?:and explain|and discuss|with time complexity|and its complexity).*$/i,'')
+  .replace(/[.;:,]+$/,'').trim();
+ if(!task||/^given\b/i.test(task))task=raw.split(/[.!?]/)[0].trim();
+ if(task.length>72)task=task.slice(0,72).replace(/\s+\S*$/,'')+'…';
+ return titleCaseProblem(task)||'Coding Problem';
+}
+function displayQuestionTitle(q){
+ const tracker=trackerEntryFor(q);
+ const trackerTitle=String(tracker?.title||'').trim();
+ if(trackerTitle&&!looksLikeConceptPattern(trackerTitle))return trackerTitle;
+ const pattern=String(q.pattern||'').trim();
+ if(pattern&&!looksLikeConceptPattern(pattern)&&!/^unknown/i.test(pattern))return pattern;
+ if(questionIsIncomplete(q))return 'Reported Problem — Full Prompt Unavailable';
+ return titleFromQuestionText(q);
 }
 function questionIsIncomplete(q){
  if(q.id==='Q342') return true;
@@ -2693,6 +2790,17 @@ function renderTracker(){
  const company=$('trackerCompany')?.value||'',topic=$('trackerTopic')?.value||'',status=$('trackerStatus')?.value||'',term=($('trackerSearch')?.value||'').trim().toLowerCase();
  const filtered=TRACKER_ENTRIES.filter(e=>{if(company&&e.company!==company)return false;if(topic&&e.section!==topic)return false;if(status&&e.coverageStatus!==status)return false;const hay=[e.title,e.reported,e.keyIdea,e.company,e.section,e.trackRound,e.evidenceLabel,e.sourceText].join(' ').toLowerCase();return !term||hay.includes(term)});
  const checked=Object.values(state.trackerChecklist||{}).filter(x=>x&&x.done).length;
+ const coveredCount=TRACKER_ENTRIES.filter(e=>e.coverageStatus==='Already covered').length;
+ const missingCount=TRACKER_ENTRIES.filter(e=>e.coverageStatus==='Missing - added').length;
+ const relatedCount=TRACKER_ENTRIES.filter(e=>e.coverageStatus==='Related variant added').length;
+ const duplicateCount=TRACKER_ENTRIES.filter(e=>e.coverageStatus==='Duplicate report - linked to imported question').length;
+ $('trackerTotal').textContent=TRACKER_ENTRIES.length;
+ $('trackerCovered').textContent=coveredCount;
+ $('trackerAdded').textContent=missingCount+relatedCount;
+ $('trackerOther').textContent=TRACKER_ENTRIES.length-coveredCount-missingCount-relatedCount-duplicateCount;
+ $('trackerDuplicate').textContent=duplicateCount;
+ $('trackerSourceFoot').textContent='Checked against a '+TRACKER_ENTRIES.length+'-entry DSA tracker';
+ $('trackerAddedFoot').textContent=missingCount+' missing + '+relatedCount+' related variants';
  $('trackerCount').textContent='Showing '+filtered.length+' of '+TRACKER_ENTRIES.length+' · '+checked+' reviewed';
  $('trackerChecked').textContent=checked;
  $('trackerList').innerHTML=filtered.map(e=>{
@@ -2708,6 +2816,7 @@ function renderTracker(){
   return '<article class="tracker-card '+(done?'reviewed':'')+'"><div class="tracker-card-head"><div><div class="tracker-card-title"><span class="qid">TRK-'+String(e.sourceIndex).padStart(3,'0')+'</span> · '+escapeHtml(e.title)+'</div><div class="tracker-card-meta"><span class="tiny">'+escapeHtml(e.company||'Company not specified')+'</span><span class="tiny">'+escapeHtml(e.section)+'</span><span class="tiny">'+escapeHtml(e.priority||'Priority not stated')+'</span><span class="tiny">'+escapeHtml(e.evidenceLabel||'Evidence not stated')+'</span><span class="tiny">'+escapeHtml(e.difficulty||'Difficulty not stated')+'</span></div></div><label class="source-check"><input type="checkbox" data-tracker-check="'+escapeHtml(e.id)+'" '+(done?'checked':'')+'><span>Reviewed</span></label></div>'+reported+answer+notes+'<div class="tracker-card-foot"><span class="meta-small">'+escapeHtml(e.trackRound||'Round not specified')+' · '+escapeHtml(e.date||'Date not specified')+'</span><div class="tracker-card-actions">'+bank+source+related+sourceAudit+mappingAudit+'</div></div></article>';
  }).join('')||'<div class="empty"><b>No matching tracker entries.</b>Change the company, topic or status filters.</div>';
 }
+
 function fillTrackerFilters(){ const companies=[...new Set(TRACKER_ENTRIES.map(e=>e.company).filter(Boolean))].sort();
  const topics=[...new Set(TRACKER_ENTRIES.map(e=>e.section).filter(Boolean))].sort();
  const statuses=[...new Set(TRACKER_ENTRIES.map(e=>e.coverageStatus).filter(Boolean))];
@@ -2716,8 +2825,8 @@ function fillTrackerFilters(){ const companies=[...new Set(TRACKER_ENTRIES.map(e
  $('trackerStatus').innerHTML='<option value="">All coverage statuses</option>'+statuses.map(x=>`<option>${escapeHtml(x)}</option>`).join('');
 }
 
-function renderAll(){const trendTotal=$('trendTotal');if(trendTotal)trendTotal.textContent=QUESTIONS.length;updateCounters();renderTopicBars();renderCompanyBars();renderQueue();renderBank();renderCompanyGrid();renderDsaRoadmap();renderStatusAnalytics();renderReviewDue();renderActivity();if($('trackerList'))renderTracker();}
-const viewMeta={dashboard:['YOUR PREPARATION, MEASURED','Placement Command Center','A single place to track coding questions, revision, interview readiness and daily practice.'],bank:['SEARCH · SOLVE · REVIEW','Question bank','Search, filter and work through the 2027 placement question set.'],companies:['COMPANY-WISE PREPARATION','Companies','Compare reported questions, round context, subjects and your completion by company.'],roadmap:['DSA LEARNING PATH','DSA roadmap','Work through DSA topics in a recommended order and track completed questions.'],analytics:['FIND THE GAPS','Topic analytics','See where you are confident and where more practice is needed.'],trends:['RECENT REPORTS · REPEATED PATTERNS','2026–27 Trend Radar','Review source-linked 2026 company reports, PrepInsta practice leads and evidence confidence.'],tracker:['SOURCE COVERAGE · 184 IMPORTED RECORDS','Source checklist','Tick each record after checking its original source or confirming its question-bank mapping.']};
+function renderAll(){const trendTotal=$('trendTotal');if(trendTotal)trendTotal.textContent=QUESTIONS.length;const breakdown=$('trendBreakdown');if(breakdown)breakdown.textContent=(QUESTIONS.length-IMPORTED_TRACKER_QUESTIONS.length-EXTERNAL_RECENT_QUESTIONS.length)+' original + '+IMPORTED_TRACKER_QUESTIONS.length+' tracker additions + '+EXTERNAL_RECENT_QUESTIONS.length+' recent leads';updateCounters();renderTopicBars();renderCompanyBars();renderQueue();renderBank();renderCompanyGrid();renderDsaRoadmap();renderStatusAnalytics();renderReviewDue();renderActivity();if($('trackerList'))renderTracker();}
+const viewMeta={dashboard:['YOUR PREPARATION, MEASURED','Placement Command Center','A single place to track coding questions, revision, interview readiness and daily practice.'],bank:['SEARCH · SOLVE · REVIEW','Placement questions for 2027','Real problem titles, searchable by company, round, evidence and concept.'],companies:['COMPANY-WISE PREPARATION','Companies','Compare reported questions, round context, subjects and your completion by company.'],roadmap:['DSA LEARNING PATH','DSA roadmap','Work through DSA topics in a recommended order and track completed questions.'],analytics:['FIND THE GAPS','Topic analytics','See where you are confident and where more practice is needed.'],trends:['RECENT REPORTS · REPEATED PATTERNS','2026–27 Trend Radar','Review source-linked 2026 company reports, PrepInsta practice leads and evidence confidence.'],tracker:['SOURCE COVERAGE · 184 TRACKER RECORDS','Source coverage','Review source links and how each reference maps to the question bank.']};
 function goView(name){if(!viewMeta[name])return;currentView=name;document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-'+name).classList.add('active');document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name&&(name!=='bank'||b.dataset.section===($('filterSection')?.value||''))));const m=viewMeta[name];$('eyebrow').textContent=m[0];$('pageTitle').textContent=m[1];$('pageSub').textContent=m[2];$('sidebar').classList.remove('open');if(name==='bank')renderBank();if(name==='tracker')renderTracker();if(name==='roadmap')renderDsaRoadmap();if(name==='companies')renderCompanyGrid();if(name==='analytics'){renderTopicBars();renderStatusAnalytics();renderReviewDue()}window.scrollTo({top:0,behavior:'smooth'});}
 function setStatus(id,status){const q=QUESTIONS.find(x=>x.id===id);if(!q)return;const pr=p(q),old=pr.status;pr.status=status;pr.updatedAt=new Date().toISOString();if(status==='Completed'){pr.lastPracticed=localDate(new Date());if(!pr.attempts)pr.attempts=1;}if(status==='Review'&&!pr.nextReview){const d=new Date();d.setDate(d.getDate()+1);pr.nextReview=localDate(d);}saveState();renderAll();if(old!==status)showToast(`${id}: ${status}`);}
 function startPractice(id,rerender=true){const q=QUESTIONS.find(x=>x.id===id);if(!q)return;const pr=p(q);pr.attempts=(+pr.attempts||0)+1;pr.lastPracticed=localDate(new Date());pr.updatedAt=new Date().toISOString();if(pr.status==='Not Started'||pr.status==='Review')pr.status='In Progress';saveState();if(rerender)renderAll();showToast(id+' practice started');}

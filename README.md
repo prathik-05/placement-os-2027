@@ -1,10 +1,10 @@
 # Placement OS — 2027
 
-A simple, question-first placement preparation site for coding rounds and technical interviews. The default landing page is the question bank, organized by placement round first and subject/topic second, with direct subject navigation, a source checklist, company filters and anonymous guest progress.
+A simple, question-first placement preparation site for coding rounds and technical interviews. The default landing page is the question bank, organized by placement round and subject, with actual problem titles and a separate concept filter (DP, Linked List, Arrays, Graphs and more). It also includes a source checklist, company filters and anonymous guest progress.
 
 ## Question bank and source coverage
 
-- **342 questions:** 220 original company-tagged questions, 111 questions imported from the uploaded DSA tracker comparison, and 11 additional 2026 company-question leads.
+- **342 questions:** 220 original company-tagged questions, 111 questions added from the 184-entry DSA preparation tracker, and 11 additional 2026 company-question leads.
 - **184 source records:** preserved in the Source Checklist with their company, topic, hiring track, round, date, evidence and coverage notes.
 - Candidate-reported prompts, partial recollections, editorial practice leads and foundational exercises remain distinguishable. A similar LeetCode/GFG problem is labelled as a practice match, not represented as the exact interview prompt.
 - An incomplete source statement stays incomplete. The UI does not invent judge-ready constraints or code.
@@ -30,7 +30,7 @@ The question bank is ordered by the stage where the question was reported or is 
 6. **Practice Bank · Not a confirmed interview round** — curated company preparation and practice-only material, clearly separated from candidate-reported questions.
 7. **Round Not Specified · Verify Source** — records whose available source does not identify the round clearly.
 
-The same round categories appear as quick filters. Within each round, questions are grouped by subject and topic. A round label is a classification of the available source wording, not a guarantee that every company uses the same process.
+The same round categories appear as quick filters. The question title describes the task; concept labels such as DP, Linked List, Sliding Window and Binary Search are separate filters. A round label is a classification of the available source wording, not a guarantee that every company uses the same process.
 
 ### LeetCode-style question view
 
